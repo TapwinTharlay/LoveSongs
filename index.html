@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>မင်္ဂလာစုံတွဲ & အချစ်တေးများ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#881337" />
+  <link rel="apple-touch-icon" href="https://flaticon.com" />
   <style>
     :root {
       --bg-body: #f8f4f6;
@@ -42,7 +45,6 @@
       position: relative;
     }
 
-    /* Top Minimal Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -67,7 +69,6 @@
       border: 1px solid var(--rose-border);
     }
 
-    /* Hero Now Playing Card (Player Bar) */
     .hero-player {
       background: linear-gradient(145deg, #881337 0%, #be123c 55%, #b45309 100%);
       border-radius: 24px;
@@ -98,7 +99,6 @@
       flex-shrink: 0;
     }
 
-    /* Animated Equalizer Bars */
     .eq-bars {
       display: flex;
       align-items: flex-end;
@@ -207,7 +207,6 @@
       cursor: pointer;
     }
 
-    /* Lyrics Toggle Button directly under Player Bar */
     .lyrics-toggle-wrap {
       display: flex;
       justify-content: center;
@@ -235,7 +234,6 @@
       border-color: var(--rose-deep);
     }
 
-    /* Centered Lyrics Box */
     .lyrics-center-box {
       display: none;
       width: 96%;
@@ -283,7 +281,6 @@
       position: relative;
     }
 
-    /* Anti-jitter fixed line height */
     .lyric-line {
       font-size: 15.5px;
       font-weight: 700;
@@ -311,7 +308,6 @@
       -webkit-text-fill-color: transparent;
     }
 
-    /* Exact Word-by-Word Karaoke Tokens */
     .k-word {
       display: inline;
       color: #9ca3af;
@@ -334,7 +330,6 @@
       -webkit-text-fill-color: transparent;
     }
 
-    /* Search Input */
     .search-wrap {
       margin-bottom: 14px;
     }
@@ -353,7 +348,6 @@
       background: #ffffff;
     }
 
-    /* 2-Column Category Grid */
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -361,27 +355,46 @@
       margin-bottom: 16px;
     }
     .cat-card {
-      padding: 10px 12px;
+      padding: 10px 11px;
       border-radius: 14px;
       border: 1px solid var(--rose-border);
       background: #ffffff;
       color: var(--text-dark);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-align: left;
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 6px;
       cursor: pointer;
       transition: 0.2s;
+      overflow: hidden;
+    }
+    .cat-card-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cat-card-count {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--rose-soft);
+      color: var(--rose-deep);
+      padding: 2px 7px;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
     .cat-card.active {
       background: var(--rose-soft);
       border-color: var(--rose-main);
       color: var(--rose-deep);
     }
+    .cat-card.active .cat-card-count {
+      background: var(--rose-main);
+      color: #ffffff;
+    }
 
-    /* Song List Items */
     .song-item {
       display: flex;
       align-items: center;
@@ -464,7 +477,6 @@
       border-color: #86efac;
     }
 
-    /* Floating Glass Bottom Dock */
     .floating-dock {
       position: fixed;
       bottom: 14px;
@@ -517,13 +529,11 @@
 <body>
 
 <div class="app-shell">
-  <!-- Top Brand & Network Status -->
   <div class="top-bar">
     <div class="brand-title">💐 မင်္ဂလာတေး & အချစ်သီချင်း</div>
     <div class="status-pill" id="netStatus">🟢 Online</div>
   </div>
 
-  <!-- Hero Now Playing Card (Player Bar) -->
   <div class="hero-player" id="heroPlayer">
     <div class="hero-top">
       <div class="album-art">
@@ -558,12 +568,10 @@
     </div>
   </div>
 
-  <!-- Lyrics Toggle Button right under Player Bar -->
   <div class="lyrics-toggle-wrap">
     <button class="lyrics-open-btn" id="lyricsToggleBtn" onclick="toggleLyricsBox()">📝 သီချင်းစာသား ကြည့်ရန်</button>
   </div>
 
-  <!-- Centered Karaoke Lyrics Box right below Player Bar -->
   <div class="lyrics-center-box" id="lyricsCenterBox">
     <div class="lyrics-box-header">
       <span class="lyrics-box-title" id="lyricsBoxTitle">📝 သီချင်းစာသား</span>
@@ -574,27 +582,16 @@
     </div>
   </div>
 
-  <!-- Search Box -->
   <div class="search-wrap">
     <input type="text" id="searchInput" class="search-input" placeholder="🔍 သီချင်းအမည် (သို့) အဆိုတော် ရှာဖွေရန်..." oninput="filterSongs()" />
   </div>
 
-  <!-- 2-Column Category Cards -->
-  <div class="cat-grid">
-    <button class="cat-card active" onclick="selectCategory('ALL', this)">🌸 အားလုံး (All)</button>
-    <button class="cat-card" onclick="selectCategory('OFFLINE', this)">📥 ဒေါင်းပြီးသား</button>
-    <button class="cat-card" onclick="selectCategory('မင်္ဂလာစုံတွဲတေးများ', this)">💍 မင်္ဂလာစုံတွဲတေးများ</button>
-    <button class="cat-card" onclick="selectCategory('အမျိုးသားဆို အချစ်သီချင်း', this)">🤵 အမျိုးသားဆို</button>
-    <button class="cat-card" onclick="selectCategory('အမျိုးသမီးဆို အချစ်သီချင်း', this)">👰 အမျိုးသမီးဆို</button>
-    <button class="cat-card" onclick="selectCategory('FAV', this)">❤️ အကြိုက်ဆုံး</button>
-  </div>
+  <div class="cat-grid" id="categoryGrid"></div>
 
-  <!-- Song List View -->
   <div id="songList">
     <div class="empty-state">သီချင်းများ ဖတ်နေပါသည်... ခဏစောင့်ပါ</div>
   </div>
 
-  <!-- Floating Bottom Mini Dock -->
   <div class="floating-dock">
     <div class="dock-text" id="dockTitle">🎶 ရွေးချယ်ထားခြင်း မရှိသေးပါ</div>
     <div class="dock-btns">
@@ -610,91 +607,165 @@
 <script>
   var PROJECT_REF = "uflvfuaqetyuncbiqoar";
   var SONGS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/wedding_songs";
+  var CATS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/song_categories";
   var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
-  const CACHE_NAME = 'wedding-songs-offline-v2';
+  var CACHE_NAME = "wedding-songs-offline-v4";
 
-  let allSongs = JSON.parse(localStorage.getItem('wedding_cached_songs') || '[]');
-  let downloadedIds = JSON.parse(localStorage.getItem('wedding_downloaded_ids') || '[]');
-  let favorites = JSON.parse(localStorage.getItem('wedding_favs') || '[]');
+  var DEFAULT_CATEGORIES = [
+    "မင်္ဂလာစုံတွဲတေးများ",
+    "အမျိုးသားဆို အချစ်သီချင်း",
+    "အမျိုးသမီးဆို အချစ်သီချင်း"
+  ];
 
-  let filteredSongs = [];
-  let currentCategory = 'ALL';
-  let currentSongIndex = -1;
-  let parsedLyrics = [];
-  let lastActiveIdx = -1;
-  let downloadingSet = new Set();
-  let repeatOne = false;
-  let karaokeRaf = null;
+  var CATEGORY_ICONS = {
+    "မင်္ဂလာစုံတွဲတေးများ": "💍",
+    "အမျိုးသားဆို အချစ်သီချင်း": "🤵",
+    "အမျိုးသမီးဆို အချစ်သီချင်း": "👰"
+  };
 
-  const audio = document.getElementById('audioPlayer');
-  const playPauseBtn = document.getElementById('playPauseBtn');
-  const dockPlayBtn = document.getElementById('dockPlayBtn');
-  const heroPlayer = document.getElementById('heroPlayer');
-  const seekBar = document.getElementById('seekBar');
+  var allSongs = JSON.parse(localStorage.getItem("wedding_cached_songs") || "[]");
+  var dbCategories = JSON.parse(localStorage.getItem("wedding_cached_cats") || "[]");
+  var downloadedIds = JSON.parse(localStorage.getItem("wedding_downloaded_ids") || "[]");
+  var favorites = JSON.parse(localStorage.getItem("wedding_favs") || "[]");
+
+  var filteredSongs = [];
+  var currentCategory = "ALL";
+  var currentSongIndex = -1;
+  var parsedLyrics = [];
+  var lastActiveIdx = -1;
+  var downloadingSet = new Set();
+  var repeatOne = false;
+  var karaokeRaf = null;
+
+  var audio = document.getElementById("audioPlayer");
+  var playPauseBtn = document.getElementById("playPauseBtn");
+  var dockPlayBtn = document.getElementById("dockPlayBtn");
+  var heroPlayer = document.getElementById("heroPlayer");
+  var seekBar = document.getElementById("seekBar");
 
   function updateNetworkBadge() {
-    const badge = document.getElementById('netStatus');
-    badge.innerText = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+    var badge = document.getElementById("netStatus");
+    badge.innerText = navigator.onLine ? "🟢 Online" : "🔴 Offline";
   }
-  window.addEventListener('online', () => { updateNetworkBadge(); fetchSongs(); });
-  window.addEventListener('offline', updateNetworkBadge);
+  window.addEventListener("online", function() { updateNetworkBadge(); fetchSongs(); });
+  window.addEventListener("offline", updateNetworkBadge);
   updateNetworkBadge();
 
   function toggleLyricsBox() {
-    const box = document.getElementById('lyricsCenterBox');
-    const btn = document.getElementById('lyricsToggleBtn');
-    const isShowing = box.classList.toggle('show');
+    var box = document.getElementById("lyricsCenterBox");
+    var btn = document.getElementById("lyricsToggleBtn");
+    var isShowing = box.classList.toggle("show");
     if (isShowing) {
-      btn.classList.add('active');
-      btn.innerText = '🔼 သီချင်းစာသား ပိတ်ရန်';
+      btn.classList.add("active");
+      btn.innerText = "🔼 သီချင်းစာသား ပိတ်ရန်";
     } else {
-      btn.classList.remove('active');
-      btn.innerText = '📝 သီချင်းစာသား ကြည့်ရန်';
+      btn.classList.remove("active");
+      btn.innerText = "📝 သီချင်းစာသား ကြည့်ရန်";
     }
   }
 
+  function renderCategoryGrid() {
+    var grid = document.getElementById("categoryGrid");
+    var baseCats = dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES;
+    var catSet = new Set(baseCats);
+    allSongs.forEach(function(s) {
+      if (s.category && s.category.trim()) {
+        catSet.add(s.category.trim());
+      }
+    });
+
+    var dynamicCats = Array.from(catSet);
+    if (
+      currentCategory !== "ALL" &&
+      currentCategory !== "OFFLINE" &&
+      currentCategory !== "FAV" &&
+      dynamicCats.indexOf(currentCategory) === -1
+    ) {
+      currentCategory = "ALL";
+    }
+
+    var cards = [
+      { key: "ALL", icon: "🌸", label: "အားလုံး (All)", count: allSongs.length },
+      { key: "OFFLINE", icon: "📥", label: "ဒေါင်းပြီးသား", count: allSongs.filter(function(s) { return downloadedIds.indexOf(s.id) !== -1; }).length }
+    ];
+
+    dynamicCats.forEach(function(cat) {
+      cards.push({
+        key: cat,
+        icon: CATEGORY_ICONS[cat] || "🎶",
+        label: cat,
+        count: allSongs.filter(function(s) { return s.category === cat; }).length
+      });
+    });
+
+    cards.push({
+      key: "FAV",
+      icon: "❤️",
+      label: "အကြိုက်ဆုံး",
+      count: allSongs.filter(function(s) { return favorites.indexOf(s.id) !== -1; }).length
+    });
+
+    grid.innerHTML = cards.map(function(c) {
+      var activeCls = currentCategory === c.key ? "active" : "";
+      var safeKey = c.key.replace(/'/g, "\\'");
+      return '<button class="cat-card ' + activeCls + '" onclick="selectCategory(\'' + safeKey + '\')">' +
+             '<span class="cat-card-label">' + c.icon + ' ' + c.label + '</span>' +
+             '<span class="cat-card-count">' + c.count + '</span>' +
+             '</button>';
+    }).join("");
+  }
+
   async function fetchSongs() {
+    renderCategoryGrid();
     if (allSongs.length > 0) filterSongs();
     if (!navigator.onLine) return;
 
     try {
-      const response = await fetch(SONGS_API + '?select=*&order=created_at.desc', {
-        headers: {
-          'apikey': API_KEY,
-          'Authorization': 'Bearer ' + API_KEY
-        }
-      });
+      var results = await Promise.all([
+        fetch(SONGS_API + "?select=*&order=created_at.desc", {
+          headers: { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY }
+        }),
+        fetch(CATS_API + "?select=*&order=created_at.asc", {
+          headers: { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY }
+        })
+      ]);
 
-      if (response.ok) {
-        const data = await response.json();
+      if (results[0].ok) {
+        var data = await results[0].json();
         allSongs = data;
-        localStorage.setItem('wedding_cached_songs', JSON.stringify(data));
-        filterSongs();
+        localStorage.setItem("wedding_cached_songs", JSON.stringify(data));
       }
+      if (results[1].ok) {
+        var catRows = await results[1].json();
+        dbCategories = catRows.map(function(r) { return r.name; });
+        localStorage.setItem("wedding_cached_cats", JSON.stringify(dbCategories));
+      }
+
+      renderCategoryGrid();
+      filterSongs();
     } catch (err) {
-      console.log('Using cached songs.');
+      console.log("Using cached songs & categories.");
     }
   }
 
-  function selectCategory(cat, btnElement) {
+  function selectCategory(cat) {
     currentCategory = cat;
-    document.querySelectorAll('.cat-card').forEach(btn => btn.classList.remove('active'));
-    btnElement.classList.add('active');
+    renderCategoryGrid();
     filterSongs();
   }
 
   function filterSongs() {
-    const query = document.getElementById('searchInput').value.toLowerCase().trim();
-    filteredSongs = allSongs.filter(song => {
-      const matchesCat =
-        currentCategory === 'ALL' ? true :
-        currentCategory === 'OFFLINE' ? downloadedIds.includes(song.id) :
-        currentCategory === 'FAV' ? favorites.includes(song.id) :
+    var query = document.getElementById("searchInput").value.toLowerCase().trim();
+    filteredSongs = allSongs.filter(function(song) {
+      var matchesCat =
+        currentCategory === "ALL" ? true :
+        currentCategory === "OFFLINE" ? downloadedIds.indexOf(song.id) !== -1 :
+        currentCategory === "FAV" ? favorites.indexOf(song.id) !== -1 :
         song.category === currentCategory;
 
-      const matchesSearch =
-        song.title.toLowerCase().includes(query) ||
-        song.artist.toLowerCase().includes(query);
+      var matchesSearch =
+        song.title.toLowerCase().indexOf(query) !== -1 ||
+        song.artist.toLowerCase().indexOf(query) !== -1;
 
       return matchesCat && matchesSearch;
     });
@@ -702,61 +773,60 @@
   }
 
   function renderSongList() {
-    const listDiv = document.getElementById('songList');
+    var listDiv = document.getElementById("songList");
     if (filteredSongs.length === 0) {
-      const msg = currentCategory === 'OFFLINE'
-        ? 'ဒေါင်းလုဒ်ဆွဲထားသော သီချင်း မရှိသေးပါ။ ⬇️ ခလုတ်ကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။'
-        : 'သီချင်း မတွေ့ရှိပါ။';
-      listDiv.innerHTML = `<div class="empty-state">${msg}</div>`;
+      var msg = currentCategory === "OFFLINE"
+        ? "ဒေါင်းလုဒ်ဆွဲထားသော သီချင်း မရှိသေးပါ။ ⬇️ ခလုတ်ကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။"
+        : "သီချင်း မတွေ့ရှိပါ။";
+      listDiv.innerHTML = '<div class="empty-state">' + msg + '</div>';
       return;
     }
 
-    const currentPlayingId = currentSongIndex >= 0 && allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+    var currentPlayingId = currentSongIndex >= 0 && allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
 
-    listDiv.innerHTML = filteredSongs.map((song, idx) => {
-      const isPlaying = song.id === currentPlayingId;
-      const isLiked = favorites.includes(song.id);
-      const isDownloaded = downloadedIds.includes(song.id);
-      const isDownloading = downloadingSet.has(song.id);
+    listDiv.innerHTML = filteredSongs.map(function(song, idx) {
+      var isPlaying = song.id === currentPlayingId;
+      var isLiked = favorites.indexOf(song.id) !== -1;
+      var isDownloaded = downloadedIds.indexOf(song.id) !== -1;
+      var isDownloading = downloadingSet.has(song.id);
 
-      let dlIcon = isDownloading ? '⏳' : isDownloaded ? '✅' : '⬇️';
-      let dlClass = isDownloaded ? 'saved' : '';
+      var dlIcon = isDownloading ? "⏳" : isDownloaded ? "✅" : "⬇️";
+      var dlClass = isDownloaded ? "saved" : "";
 
-      return `
-        <div class="song-item ${isPlaying ? 'active' : ''}" onclick="playSongById(${song.id})">
-          <div class="item-left">
-            <div class="track-num">${isPlaying ? '▶' : idx + 1}</div>
-            <div class="item-info">
-              <div class="item-title">${song.title}</div>
-              <div class="item-sub">${song.artist} • ${song.category}</div>
-            </div>
-          </div>
-          <div class="item-actions">
-            <button class="mini-btn ${dlClass}" onclick="toggleDownload(event, ${song.id})">${dlIcon}</button>
-            <button class="mini-btn" onclick="toggleFavorite(event, ${song.id})">${isLiked ? '❤️' : '🤍'}</button>
-          </div>
-        </div>
-      `;
-    }).join('');
+      return '<div class="song-item ' + (isPlaying ? "active" : "") + '" onclick="playSongById(' + song.id + ')">' +
+             '<div class="item-left">' +
+             '<div class="track-num">' + (isPlaying ? "▶" : idx + 1) + '</div>' +
+             '<div class="item-info">' +
+             '<div class="item-title">' + song.title + '</div>' +
+             '<div class="item-sub">' + song.artist + ' • ' + song.category + '</div>' +
+             '</div>' +
+             '</div>' +
+             '<div class="item-actions">' +
+             '<button class="mini-btn ' + dlClass + '" onclick="toggleDownload(event, ' + song.id + ')">' + dlIcon + '</button>' +
+             '<button class="mini-btn" onclick="toggleFavorite(event, ' + song.id + ')">' + (isLiked ? "❤️" : "🤍") + '</button>' +
+             '</div>' +
+             '</div>';
+    }).join("");
   }
 
   async function toggleDownload(event, id) {
     event.stopPropagation();
-    const song = allSongs.find(s => s.id === id);
-    if (!song || !('caches' in window)) return;
+    var song = allSongs.find(function(s) { return s.id === id; });
+    if (!song || !("caches" in window)) return;
 
-    if (downloadedIds.includes(id)) {
-      if (!confirm(`"${song.title}" ကို Offline သိမ်းဆည်းမှုမှ ပြန်ဖျက်မလား?`)) return;
-      const cache = await caches.open(CACHE_NAME);
+    if (downloadedIds.indexOf(id) !== -1) {
+      if (!confirm('"' + song.title + '" ကို Offline သိမ်းဆည်းမှုမှ ပြန်ဖျက်မလား?')) return;
+      var cache = await caches.open(CACHE_NAME);
       await cache.delete(song.audio_url);
-      downloadedIds = downloadedIds.filter(dId => dId !== id);
-      localStorage.setItem('wedding_downloaded_ids', JSON.stringify(downloadedIds));
+      downloadedIds = downloadedIds.filter(function(dId) { return dId !== id; });
+      localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
+      renderCategoryGrid();
       filterSongs();
       return;
     }
 
     if (!navigator.onLine) {
-      alert('Download ဆွဲရန် အင်တာနက် ဖွင့်ထားဖို့ လိုအပ်ပါသည်။');
+      alert("Download ဆွဲရန် အင်တာနက် ဖွင့်ထားဖို့ လိုအပ်ပါသည်။");
       return;
     }
 
@@ -765,24 +835,28 @@
     renderSongList();
 
     try {
-      const response = await fetch(song.audio_url);
-      if (!response.ok) throw new Error('Download မအောင်မြင်ပါ');
-      const cache = await caches.open(CACHE_NAME);
-      await cache.put(song.audio_url, response);
+      var response = await fetch(song.audio_url);
+      if (!response.ok) throw new Error("Download မအောင်မြင်ပါ");
+      var cacheObj = await caches.open(CACHE_NAME);
+      await cacheObj.put(song.audio_url, response);
       downloadedIds.push(id);
-      localStorage.setItem('wedding_downloaded_ids', JSON.stringify(downloadedIds));
+      localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
     } catch (err) {
-      alert('Download ဆွဲ၍မရပါ- ' + err.message);
+      alert("Download ဆွဲ၍မရပါ- " + err.message);
     } finally {
       downloadingSet.delete(id);
+      renderCategoryGrid();
       filterSongs();
     }
   }
 
   function toggleFavorite(event, id) {
     event.stopPropagation();
-    favorites = favorites.includes(id) ? favorites.filter(favId => favId !== id) : [...favorites, id];
-    localStorage.setItem('wedding_favs', JSON.stringify(favorites));
+    favorites = favorites.indexOf(id) !== -1
+      ? favorites.filter(function(favId) { return favId !== id; })
+      : favorites.concat([id]);
+    localStorage.setItem("wedding_favs", JSON.stringify(favorites));
+    renderCategoryGrid();
     filterSongs();
   }
 
@@ -798,32 +872,32 @@
   }
 
   function setPlayUI(isPlaying) {
-    playPauseBtn.innerText = isPlaying ? '⏸' : '▶';
-    dockPlayBtn.innerText = isPlaying ? '⏸' : '▶';
+    playPauseBtn.innerText = isPlaying ? "⏸" : "▶";
+    dockPlayBtn.innerText = isPlaying ? "⏸" : "▶";
     if (isPlaying) {
-      heroPlayer.classList.add('playing');
+      heroPlayer.classList.add("playing");
       startKaraokeLoop();
     } else {
-      heroPlayer.classList.remove('playing');
+      heroPlayer.classList.remove("playing");
       cancelAnimationFrame(karaokeRaf);
     }
   }
 
   async function playSongById(id) {
-    const index = allSongs.findIndex(s => s.id === id);
+    var index = allSongs.findIndex(function(s) { return s.id === id; });
     if (index === -1) return;
     currentSongIndex = index;
-    const song = allSongs[index];
-    let playUrl = song.audio_url;
+    var song = allSongs[index];
+    var playUrl = song.audio_url;
 
-    if ('caches' in window) {
+    if ("caches" in window) {
       try {
-        const cache = await caches.open(CACHE_NAME);
-        const cachedResponse = await cache.match(song.audio_url);
+        var cache = await caches.open(CACHE_NAME);
+        var cachedResponse = await cache.match(song.audio_url);
         if (cachedResponse) {
           playUrl = URL.createObjectURL(await cachedResponse.blob());
         } else if (!navigator.onLine) {
-          alert('အင်တာနက် မရှိပါ။ ဤသီချင်းကို Offline Download မဆွဲရသေးပါ။');
+          alert("အင်တာနက် မရှိပါ။ ဤသီချင်းကို Offline Download မဆွဲရသေးပါ။");
           return;
         }
       } catch (e) {}
@@ -834,13 +908,13 @@
     audio.play();
     setPlayUI(true);
 
-    document.getElementById('heroCategory').innerText = song.category;
-    document.getElementById('npTitle').innerText = song.title;
-    document.getElementById('npArtist').innerText = song.artist;
-    document.getElementById('dockTitle').innerText = '🎶 ' + song.title;
-    document.getElementById('lyricsBoxTitle').innerText = '📝 ' + song.title;
+    document.getElementById("heroCategory").innerText = song.category;
+    document.getElementById("npTitle").innerText = song.title;
+    document.getElementById("npArtist").innerText = song.artist;
+    document.getElementById("dockTitle").innerText = "🎶 " + song.title;
+    document.getElementById("lyricsBoxTitle").innerText = "📝 " + song.title;
 
-    parseLRC(song.lyrics || '');
+    parseLRC(song.lyrics || "");
     renderSongList();
   }
 
@@ -867,35 +941,35 @@
 
   function toggleRepeat() {
     repeatOne = !repeatOne;
-    document.getElementById('repeatBtn').innerText = repeatOne ? '🔂 1' : '🔁 All';
+    document.getElementById("repeatBtn").innerText = repeatOne ? "🔂 1" : "🔁 All";
   }
 
   function nextSong() {
-    const listToUse = filteredSongs.length > 0 ? filteredSongs : allSongs;
+    var listToUse = filteredSongs.length > 0 ? filteredSongs : allSongs;
     if (listToUse.length === 0) return;
-    const currentId = allSongs[currentSongIndex]?.id;
-    const pos = listToUse.findIndex(s => s.id === currentId);
+    var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+    var pos = listToUse.findIndex(function(s) { return s.id === currentId; });
     playSongById(listToUse[(pos + 1) % listToUse.length].id);
   }
 
   function prevSong() {
-    const listToUse = filteredSongs.length > 0 ? filteredSongs : allSongs;
+    var listToUse = filteredSongs.length > 0 ? filteredSongs : allSongs;
     if (listToUse.length === 0) return;
-    const currentId = allSongs[currentSongIndex]?.id;
-    const pos = listToUse.findIndex(s => s.id === currentId);
+    var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+    var pos = listToUse.findIndex(function(s) { return s.id === currentId; });
     playSongById(listToUse[(pos - 1 + listToUse.length) % listToUse.length].id);
   }
 
-  audio.addEventListener('timeupdate', () => {
+  audio.addEventListener("timeupdate", function() {
     if (!isNaN(audio.duration)) {
       seekBar.value = (audio.currentTime / audio.duration) * 100;
-      document.getElementById('currentTime').innerText = formatTime(audio.currentTime);
-      document.getElementById('durationTime').innerText = formatTime(audio.duration);
+      document.getElementById("currentTime").innerText = formatTime(audio.currentTime);
+      document.getElementById("durationTime").innerText = formatTime(audio.duration);
     }
     syncKaraokeLyrics(audio.currentTime);
   });
 
-  audio.addEventListener('ended', () => {
+  audio.addEventListener("ended", function() {
     if (repeatOne) { audio.currentTime = 0; audio.play(); }
     else { nextSong(); }
   });
@@ -908,32 +982,32 @@
   }
 
   function formatTime(sec) {
-    return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    return Math.floor(sec / 60) + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
   }
 
   function parseTimeTag(min, sec, ms) {
-    return parseInt(min) * 60 + parseInt(sec) + parseInt(ms.padEnd(3, '0')) / 1000;
+    return parseInt(min, 10) * 60 + parseInt(sec, 10) + parseInt(ms.padEnd(3, "0"), 10) / 1000;
   }
 
   function parseLRC(lrcText) {
-    const body = document.getElementById('lyricsPanel');
+    var body = document.getElementById("lyricsPanel");
     parsedLyrics = [];
     if (!lrcText.trim()) {
       body.innerHTML = '<p style="color:var(--text-muted); font-size:13.5px; margin:20px 0;">ဤသီချင်းအတွက် စာသား မထည့်သွင်းရသေးပါ။</p>';
       return;
     }
 
-    const lineRegex = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/;
-    const wordRegex = /<(\d{2}):(\d{2})\.(\d{2,3})>([^<]*)/g;
+    var lineRegex = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/;
+    var wordRegex = /<(\d{2}):(\d{2})\.(\d{2,3})>([^<]*)/g;
 
-    lrcText.split('\n').forEach(line => {
-      const match = line.match(lineRegex);
+    lrcText.split("\n").forEach(function(line) {
+      var match = line.match(lineRegex);
       if (match) {
-        const lineTime = parseTimeTag(match[1], match[2], match[3]);
-        const rawContent = line.replace(lineRegex, '').trim();
+        var lineTime = parseTimeTag(match[1], match[2], match[3]);
+        var rawContent = line.replace(lineRegex, "").trim();
 
-        const words = [];
-        let wMatch;
+        var words = [];
+        var wMatch;
         wordRegex.lastIndex = 0;
         while ((wMatch = wordRegex.exec(rawContent)) !== null) {
           words.push({
@@ -948,92 +1022,94 @@
           parsedLyrics.push({ time: lineTime, text: rawContent, words: null });
         }
       } else if (line.trim()) {
-        const cleanFallback = line.replace(/<\d{2}:\d{2}\.\d{2,3}>/g, '').trim();
+        var cleanFallback = line.replace(/<\d{2}:\d{2}\.\d{2,3}>/g, "").trim();
         parsedLyrics.push({ time: -1, text: cleanFallback, words: null });
       }
     });
 
-    body.innerHTML = parsedLyrics.map((item, idx) => {
+    body.innerHTML = parsedLyrics.map(function(item, idx) {
       if (item.words) {
-        const spans = item.words.map((w, wIdx) => `<span class="k-word" id="kw-${idx}-${wIdx}">${w.text}</span>`).join('');
-        return `<div class="lyric-line" id="lyric-${idx}">${spans}</div>`;
+        var spans = item.words.map(function(w, wIdx) {
+          return '<span class="k-word" id="kw-' + idx + '-' + wIdx + '">' + w.text + '</span>';
+        }).join("");
+        return '<div class="lyric-line" id="lyric-' + idx + '">' + spans + '</div>';
       } else {
-        return `<div class="lyric-line" id="lyric-${idx}">${item.text}</div>`;
+        return '<div class="lyric-line" id="lyric-' + idx + '">' + item.text + '</div>';
       }
-    }).join('');
+    }).join("");
   }
 
   function syncKaraokeLyrics(currentTime) {
     if (parsedLyrics.length === 0) return;
-    let activeIdx = -1;
-    for (let i = 0; i < parsedLyrics.length; i++) {
+    var activeIdx = -1;
+    for (var i = 0; i < parsedLyrics.length; i++) {
       if (parsedLyrics[i].time !== -1 && currentTime >= parsedLyrics[i].time) activeIdx = i;
     }
 
-    const lines = document.querySelectorAll('.lyric-line');
-    lines.forEach((el, idx) => {
-      const item = parsedLyrics[idx];
-      const nextLineTime = (idx + 1 < parsedLyrics.length && parsedLyrics[idx + 1].time !== -1)
+    var lines = document.querySelectorAll(".lyric-line");
+    lines.forEach(function(el, idx) {
+      var item = parsedLyrics[idx];
+      var nextLineTime = (idx + 1 < parsedLyrics.length && parsedLyrics[idx + 1].time !== -1)
         ? parsedLyrics[idx + 1].time
         : (audio.duration || item.time + 4);
 
       if (idx < activeIdx) {
-        el.classList.remove('active', 'line-sweep');
-        el.classList.add('sung');
+        el.classList.remove("active", "line-sweep");
+        el.classList.add("sung");
         if (item.words) {
-          item.words.forEach((_, wIdx) => {
-            const wEl = document.getElementById(`kw-${idx}-${wIdx}`);
-            if (wEl) { wEl.classList.remove('current'); wEl.classList.add('done'); }
+          item.words.forEach(function(_, wIdx) {
+            var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
+            if (wEl) { wEl.classList.remove("current"); wEl.classList.add("done"); }
           });
         }
       } else if (idx === activeIdx) {
-        el.classList.remove('sung');
-        el.classList.add('active');
+        el.classList.remove("sung");
+        el.classList.add("active");
 
         if (item.words) {
-          el.classList.remove('line-sweep');
-          let activeWordIdx = -1;
-          for (let w = 0; w < item.words.length; w++) {
+          el.classList.remove("line-sweep");
+          var activeWordIdx = -1;
+          for (var w = 0; w < item.words.length; w++) {
             if (currentTime >= item.words[w].time) activeWordIdx = w;
           }
-          item.words.forEach((wObj, wIdx) => {
-            const wEl = document.getElementById(`kw-${idx}-${wIdx}`);
+          item.words.forEach(function(wObj, wIdx) {
+            var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
             if (!wEl) return;
             if (wIdx < activeWordIdx) {
-              wEl.classList.remove('current');
-              wEl.classList.add('done');
+              wEl.classList.remove("current");
+              wEl.classList.add("done");
             } else if (wIdx === activeWordIdx) {
-              wEl.classList.remove('done');
-              wEl.classList.add('current');
-              const wEnd = (wIdx + 1 < item.words.length) ? item.words[wIdx + 1].time : nextLineTime;
-              const wDur = Math.max(0.15, wEnd - wObj.time);
-              const wProg = Math.min(100, Math.max(0, ((currentTime - wObj.time) / wDur) * 100));
-              wEl.style.setProperty('--wprog', wProg.toFixed(1) + '%');
+              wEl.classList.remove("done");
+              wEl.classList.add("current");
+              var wEnd = (wIdx + 1 < item.words.length) ? item.words[wIdx + 1].time : nextLineTime;
+              var wDur = Math.max(0.15, wEnd - wObj.time);
+              var wProg = Math.min(100, Math.max(0, ((currentTime - wObj.time) / wDur) * 100));
+              wEl.style.setProperty("--wprog", wProg.toFixed(1) + "%");
             } else {
-              wEl.classList.remove('done', 'current');
-              wEl.style.setProperty('--wprog', '0%');
+              wEl.classList.remove("done", "current");
+              wEl.style.setProperty("--wprog", "0%");
             }
           });
         } else {
-          el.classList.add('line-sweep');
-          const duration = Math.max(0.5, nextLineTime - item.time);
-          const progress = Math.min(100, Math.max(0, ((currentTime - item.time) / duration) * 100));
-          el.style.setProperty('--prog', progress.toFixed(1) + '%');
+          el.classList.add("line-sweep");
+          var duration = Math.max(0.5, nextLineTime - item.time);
+          var progress = Math.min(100, Math.max(0, ((currentTime - item.time) / duration) * 100));
+          el.style.setProperty("--prog", progress.toFixed(1) + "%");
         }
 
         if (lastActiveIdx !== activeIdx) {
           lastActiveIdx = activeIdx;
-          const container = document.getElementById('lyricsPanel');
-          const targetScroll = el.offsetTop - (container.clientHeight / 2) + (el.clientHeight / 2);
-          container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+          var container = document.getElementById("lyricsPanel");
+          var targetScroll = el.offsetTop - (container.clientHeight / 2) + (el.clientHeight / 2);
+          container.scrollTo({ top: targetScroll, behavior: "smooth" });
         }
       } else {
-        el.classList.remove('active', 'sung', 'line-sweep');
-        el.style.setProperty('--prog', '0%');
+        el.classList.remove("active", "sung", "line-sweep");
+        el.style.setProperty("--prog", "0%");
         if (item.words) {
-          item.words.forEach((_, wIdx) => {
-            const wEl = document.getElementById(`kw-${idx}-${wIdx}`);
-            if (wEl) { wEl.classList.remove('done', 'current'); wEl.style.setProperty('--wprog', '0%'); }
+          item.words.forEach(function(_, wIdx) {
+            var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
+            if (wEl) { wEl.classList.remove("done", "current"); wEl.style.setProperty("--wprog", "0%"); }
           });
         }
       }
@@ -1041,8 +1117,8 @@
   }
 
   fetchSongs();
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then(reg => reg.update());
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").then(function(reg) { reg.update(); });
   }
 </script>
 
