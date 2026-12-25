@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Wedding Music - Admin Panel</title>
+  <title>Wedding Music - Admin Panel (Link Mode)</title>
   <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -25,17 +25,12 @@
     }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #4b5563; }
-    input[type="text"], input[type="password"], select, textarea {
+    input[type="text"], input[type="url"], input[type="password"], select, textarea {
       width: 100%; padding: 12px;
       border: 1px solid #d1d5db; border-radius: 8px;
       font-size: 15px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: #db2777; }
-    input[type="file"] {
-      width: 100%; padding: 10px;
-      background: #fce7f3; border-radius: 8px;
-      border: 1px dashed #db2777;
-    }
     button {
       width: 100%; padding: 14px;
       background-color: #db2777; color: white;
@@ -54,7 +49,6 @@
     .status.error { background: #fee2e2; color: #991b1b; display: block; }
     .status.loading { background: #fef3c7; color: #92400e; display: block; }
 
-    /* Song List Section */
     .song-list-section { margin-top: 30px; border-top: 2px solid #fbcfe8; padding-top: 15px; }
     .song-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -67,9 +61,6 @@
       width: auto; padding: 6px 12px;
       background: #ef4444; font-size: 12px; border-radius: 6px;
     }
-    .delete-btn:hover { background: #dc2626; }
-
-    /* Login Screen */
     #loginSection { margin-top: 60px; }
   </style>
 </head>
@@ -89,7 +80,7 @@
 
   <!-- Main Admin Form Section -->
   <div id="adminSection" style="display: none;">
-    <h2>🎵 သီချင်းအသစ် တင်ရန်</h2>
+    <h2>🔗 သီချင်းလင့်ခ် အသစ်တင်ရန်</h2>
 
     <div class="form-group">
       <label>သီချင်းအမည် *</label>
@@ -112,8 +103,8 @@
     </div>
 
     <div class="form-group">
-      <label>MP3 သီချင်းဖိုင် ရွေးချယ်ပါ *</label>
-      <input type="file" id="audioFile" accept="audio/mp3,audio/*" required />
+      <label>MP3 Direct Link (URL) ထည့်ပါ *</label>
+      <input type="url" id="audioUrl" placeholder="https://example.com" required />
     </div>
 
     <div class="form-group">
@@ -121,12 +112,12 @@
       <textarea id="songLyrics" rows="5" placeholder="[00:15.00] စာသား ထည့်ရန်..."></textarea>
     </div>
 
-    <button id="uploadBtn" onclick="uploadSong()">သီချင်း တင်မည် (Upload)</button>
+    <button id="uploadBtn" onclick="saveSongLink()">သီချင်းလင့်ခ် သိမ်းမည်</button>
     <div id="statusMsg" class="status"></div>
 
     <!-- Uploaded Songs List -->
     <div class="song-list-section">
-      <h3 style="color: #be185d; font-size: 16px;">📋 တင်ပြီးသား သီချင်းစာရင်း</h3>
+      <h3 style="color: #be185d; font-size: 16px;">📋 ထည့်သွင်းပြီးသား သီချင်းစာရင်း</h3>
       <div id="songsList">ဖတ်နေပါသည်...</div>
     </div>
   </div>
@@ -134,16 +125,14 @@
 
 <script>
   // ==========================================
-  // ၁။ သင်၏ Supabase အချက်အလက်များ ထည့်သွင်းရန်
+  // သင်၏ Supabase အချက်အလက်များ ထည့်သွင်းပါ
   // ==========================================
   const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
   const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-  const STORAGE_BUCKET = 'songs'; // Supabase Storage Bucket အမည်
-  const ADMIN_SECRET_PIN = '123456'; // သင်ကြိုက်နှစ်သက်ရာ စကားဝှက် ပြောင်းပါ
+  const ADMIN_SECRET_PIN = '123456';
 
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // စကားဝှက် စစ်ဆေးခြင်း
   function checkPin() {
     const inputPin = document.getElementById('adminPin').value;
     const errorBox = document.getElementById('loginError');
@@ -153,52 +142,32 @@
       loadSongs();
     } else {
       errorBox.className = 'status error';
-      errorBox.innerText = 'စကားဝှက် မှားယွင်းနေပါသည်။ ပြန်လည်ကြိုးစားပါ။';
+      errorBox.innerText = 'စကားဝှက် မှားယွင်းနေပါသည်။';
     }
   }
 
-  // သီချင်း Upload တင်ခြင်း
-  async function uploadSong() {
+  // MP3 Link ကို Database ထဲ တိုက်ရိုက်သိမ်းဆည်းခြင်း
+  async function saveSongLink() {
     const title = document.getElementById('songTitle').value.trim();
     const artist = document.getElementById('songArtist').value.trim();
     const category = document.getElementById('songCategory').value;
+    const audioUrl = document.getElementById('audioUrl').value.trim();
     const lyrics = document.getElementById('songLyrics').value.trim();
-    const fileInput = document.getElementById('audioFile');
-    const file = fileInput.files[0];
 
     const statusMsg = document.getElementById('statusMsg');
     const uploadBtn = document.getElementById('uploadBtn');
 
-    if (!title || !artist || !file) {
+    if (!title || !artist || !audioUrl) {
       statusMsg.className = 'status error';
-      statusMsg.innerText = 'ကျေးဇူးပြု၍ သီချင်းအမည်၊ အဆိုတော်နှင့် MP3 ဖိုင်ကို ပြည့်စုံစွာ ထည့်ပါ။';
+      statusMsg.innerText = 'သီချင်းအမည်၊ အဆိုတော်နှင့် MP3 Link ကို ပြည့်စုံစွာ ထည့်ပါ။';
       return;
     }
 
     uploadBtn.disabled = true;
     statusMsg.className = 'status loading';
-    statusMsg.innerText = 'MP3 ဖိုင်ကို Cloud ပေါ် တင်နေပါသည်... ခဏစောင့်ပါ။';
+    statusMsg.innerText = 'Database ထဲသို့ သိမ်းဆည်းနေပါသည်...';
 
     try {
-      // ဖိုင်အမည် မထပ်စေရန် အချိန်နံပါတ် ခံ၍ ဖိုင်အမည်ပေးခြင်း
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
-
-      // ၁။ Supabase Storage ထဲသို့ MP3 ဖိုင် တင်ခြင်း
-      const { data: uploadData, error: uploadError } = await supabaseClient.storage
-        .from(STORAGE_BUCKET)
-        .upload(fileName, file);
-
-      if (uploadError) throw uploadError;
-
-      // ၂။ တင်လိုက်သော MP3 ဖိုင်၏ Public Direct Link ရယူခြင်း
-      const { data: urlData } = supabaseClient.storage
-        .from(STORAGE_BUCKET)
-        .getPublicUrl(fileName);
-
-      const audioUrl = urlData.publicUrl;
-
-      // ၃။ Database Table ထဲသို့ သီချင်းအချက်အလက်များ သိမ်းဆည်းခြင်း
       const { error: dbError } = await supabaseClient
         .from('wedding_songs')
         .insert([
@@ -208,25 +177,23 @@
             category: category,
             audio_url: audioUrl,
             lyrics: lyrics,
-            file_name: fileName
+            file_name: ''
           }
         ]);
 
       if (dbError) throw dbError;
 
       statusMsg.className = 'status success';
-      statusMsg.innerText = '✅ သီချင်းတင်ခြင်း အောင်မြင်ပါသည်။ User App တွင် ချက်ချင်းပေါ်ပါမည်။';
+      statusMsg.innerText = '✅ သီချင်းလင့်ခ် သိမ်းဆည်းခြင်း အောင်မြင်ပါသည်။';
 
-      // Form ကို ပြန်လည်ရှင်းလင်းခြင်း
       document.getElementById('songTitle').value = '';
       document.getElementById('songArtist').value = '';
+      document.getElementById('audioUrl').value = '';
       document.getElementById('songLyrics').value = '';
-      fileInput.value = '';
 
-      loadSongs(); // စာရင်းပြန်ခေါ်ခြင်း
+      loadSongs();
 
     } catch (error) {
-      console.error(error);
       statusMsg.className = 'status error';
       statusMsg.innerText = '❌ အမှားအယွင်း ဖြစ်ပေါ်ပါသည်- ' + error.message;
     } finally {
@@ -234,7 +201,6 @@
     }
   }
 
-  // တင်ပြီးသား သီချင်းစာရင်း ဆွဲထုတ်ပြသခြင်း
   async function loadSongs() {
     const listDiv = document.getElementById('songsList');
     const { data, error } = await supabaseClient
@@ -258,19 +224,14 @@
           <h4>${song.title}</h4>
           <p>${song.artist} • <span style="color:#db2777;">${song.category}</span></p>
         </div>
-        <button class="delete-btn" onclick="deleteSong(${song.id}, '${song.file_name}')">ဖျက်မည်</button>
+        <button class="delete-btn" onclick="deleteSong(${song.id})">ဖျက်မည်</button>
       </div>
     `).join('');
   }
 
-  // သီချင်း ဖျက်ခြင်း
-  async function deleteSong(id, fileName) {
+  async function deleteSong(id) {
     if (!confirm('ဒီသီချင်းကို ဖျက်မှာ သေချာပါသလား?')) return;
-
     try {
-      if (fileName) {
-        await supabaseClient.storage.from(STORAGE_BUCKET).remove([fileName]);
-      }
       await supabaseClient.from('wedding_songs').delete().eq('id', id);
       loadSongs();
     } catch (err) {
