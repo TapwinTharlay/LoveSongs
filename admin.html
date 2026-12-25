@@ -127,11 +127,17 @@
   // ==========================================
   // သင်၏ Supabase အချက်အလက်များ ထည့်သွင်းပါ
   // ==========================================
-  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://uflvfuaqetyuncbiqoar.supabase.co/rest/v1/';
+  const SUPABASE_ANON_KEY = 'sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i';
   const ADMIN_SECRET_PIN = '123456';
 
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var supabaseClient = null;
+  function getSupabase() {
+    if (!supabaseClient && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+    return supabaseClient;
+  }
 
   function checkPin() {
     const inputPin = document.getElementById('adminPin').value;
@@ -146,7 +152,6 @@
     }
   }
 
-  // MP3 Link ကို Database ထဲ တိုက်ရိုက်သိမ်းဆည်းခြင်း
   async function saveSongLink() {
     const title = document.getElementById('songTitle').value.trim();
     const artist = document.getElementById('songArtist').value.trim();
@@ -163,12 +168,19 @@
       return;
     }
 
+    const db = getSupabase();
+    if (!db) {
+      statusMsg.className = 'status error';
+      statusMsg.innerText = '❌ Supabase Library ချိတ်ဆက်မရပါ။ အင်တာနက် စစ်ဆေးပါ။';
+      return;
+    }
+
     uploadBtn.disabled = true;
     statusMsg.className = 'status loading';
     statusMsg.innerText = 'Database ထဲသို့ သိမ်းဆည်းနေပါသည်...';
 
     try {
-      const { error: dbError } = await supabaseClient
+      const { error: dbError } = await db
         .from('wedding_songs')
         .insert([
           {
@@ -203,7 +215,13 @@
 
   async function loadSongs() {
     const listDiv = document.getElementById('songsList');
-    const { data, error } = await supabaseClient
+    const db = getSupabase();
+    if (!db) {
+      listDiv.innerHTML = '<p style="color:red;">Supabase ချိတ်ဆက်မရပါ။</p>';
+      return;
+    }
+
+    const { data, error } = await db
       .from('wedding_songs')
       .select('*')
       .order('created_at', { ascending: false });
@@ -231,8 +249,9 @@
 
   async function deleteSong(id) {
     if (!confirm('ဒီသီချင်းကို ဖျက်မှာ သေချာပါသလား?')) return;
+    const db = getSupabase();
     try {
-      await supabaseClient.from('wedding_songs').delete().eq('id', id);
+      await db.from('wedding_songs').delete().eq('id', id);
       loadSongs();
     } catch (err) {
       alert('ဖျက်၍မရပါ- ' + err.message);
