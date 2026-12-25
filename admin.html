@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Wedding Music - Admin Panel (Link Mode)</title>
-  <script src="https://jsdelivr.net"></script>
+  <title>Wedding Music - Admin Panel</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
@@ -124,25 +123,15 @@
 </div>
 
 <script>
-  // ==========================================
-  // သင်၏ Supabase အချက်အလက်များ ထည့်သွင်းပါ
-  // ==========================================
-  const SUPABASE_URL = 'https://uflvfuaqetyuncbiqoar.supabase.co/rest/v1/';
-  const SUPABASE_ANON_KEY = 'sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i';
-  const ADMIN_SECRET_PIN = '123456';
-
-  var supabaseClient = null;
-  function getSupabase() {
-    if (!supabaseClient && window.supabase) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-    return supabaseClient;
-  }
+  var ADMIN_PIN = "743221"; // မိမိစိတ်ကြိုက် PIN ပြောင်းထားပါ
+  var PROJECT_REF = "uflvfuaqetyuncbiqoar";
+  var SONGS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/wedding_songs";
+  var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
 
   function checkPin() {
     const inputPin = document.getElementById('adminPin').value;
     const errorBox = document.getElementById('loginError');
-    if (inputPin === ADMIN_SECRET_PIN) {
+    if (inputPin === ADMIN_PIN) {
       document.getElementById('loginSection').style.display = 'none';
       document.getElementById('adminSection').style.display = 'block';
       loadSongs();
@@ -168,32 +157,33 @@
       return;
     }
 
-    const db = getSupabase();
-    if (!db) {
-      statusMsg.className = 'status error';
-      statusMsg.innerText = '❌ Supabase Library ချိတ်ဆက်မရပါ။ အင်တာနက် စစ်ဆေးပါ။';
-      return;
-    }
-
     uploadBtn.disabled = true;
     statusMsg.className = 'status loading';
     statusMsg.innerText = 'Database ထဲသို့ သိမ်းဆည်းနေပါသည်...';
 
     try {
-      const { error: dbError } = await db
-        .from('wedding_songs')
-        .insert([
-          {
-            title: title,
-            artist: artist,
-            category: category,
-            audio_url: audioUrl,
-            lyrics: lyrics,
-            file_name: ''
-          }
-        ]);
+      const response = await fetch(SONGS_API, {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + API_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          title: title,
+          artist: artist,
+          category: category,
+          audio_url: audioUrl,
+          lyrics: lyrics,
+          file_name: ''
+        })
+      });
 
-      if (dbError) throw dbError;
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || 'သိမ်းဆည်း၍မရပါ');
+      }
 
       statusMsg.className = 'status success';
       statusMsg.innerText = '✅ သီချင်းလင့်ခ် သိမ်းဆည်းခြင်း အောင်မြင်ပါသည်။';
@@ -215,43 +205,52 @@
 
   async function loadSongs() {
     const listDiv = document.getElementById('songsList');
-    const db = getSupabase();
-    if (!db) {
-      listDiv.innerHTML = '<p style="color:red;">Supabase ချိတ်ဆက်မရပါ။</p>';
-      return;
-    }
+    try {
+      const response = await fetch(SONGS_API + '?select=*&order=created_at.desc', {
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + API_KEY
+        }
+      });
 
-    const { data, error } = await db
-      .from('wedding_songs')
-      .select('*')
-      .order('created_at', { ascending: false });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText);
+      }
 
-    if (error) {
-      listDiv.innerHTML = '<p style="color:red;">စာရင်းဖတ်မရပါ- ' + error.message + '</p>';
-      return;
-    }
+      const data = await response.json();
 
-    if (data.length === 0) {
-      listDiv.innerHTML = '<p style="color:#6b7280; font-size:14px;">သီချင်း မရှိသေးပါ။</p>';
-      return;
-    }
+      if (data.length === 0) {
+        listDiv.innerHTML = '<p style="color:#6b7280; font-size:14px;">သီချင်း မရှိသေးပါ။</p>';
+        return;
+      }
 
-    listDiv.innerHTML = data.map(song => `
-      <div class="song-item">
-        <div class="song-info">
-          <h4>${song.title}</h4>
-          <p>${song.artist} • <span style="color:#db2777;">${song.category}</span></p>
+      listDiv.innerHTML = data.map(song => `
+        <div class="song-item">
+          <div class="song-info">
+            <h4>${song.title}</h4>
+            <p>${song.artist} • <span style="color:#db2777;">${song.category}</span></p>
+          </div>
+          <button class="delete-btn" onclick="deleteSong(${song.id})">ဖျက်မည်</button>
         </div>
-        <button class="delete-btn" onclick="deleteSong(${song.id})">ဖျက်မည်</button>
-      </div>
-    `).join('');
+      `).join('');
+
+    } catch (error) {
+      listDiv.innerHTML = '<p style="color:red; font-size:13px;">စာရင်းဖတ်မရပါ (wedding_songs Table ဆောက်ပြီးပြီလား စစ်ပါ)- ' + error.message + '</p>';
+    }
   }
 
   async function deleteSong(id) {
     if (!confirm('ဒီသီချင်းကို ဖျက်မှာ သေချာပါသလား?')) return;
-    const db = getSupabase();
     try {
-      await db.from('wedding_songs').delete().eq('id', id);
+      const response = await fetch(SONGS_API + '?id=eq.' + id, {
+        method: 'DELETE',
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + API_KEY
+        }
+      });
+      if (!response.ok) throw new Error('ဖျက်၍မရပါ');
       loadSongs();
     } catch (err) {
       alert('ဖျက်၍မရပါ- ' + err.message);
