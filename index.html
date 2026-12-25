@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>မင်္ဂလာတေး & အချစ်သီချင်းများ</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      background-color: #fdf2f8;
+      color: #1f2937;
+      display: flex; justify-content: center;
+    }
+    .app-container {
+      width: 100%; max-width: 480px;
+      background: #ffffff; min-height: 100vh;
+      display: flex; flex-direction: column;
+      box-shadow: 0 4px 20px rgba(219, 39, 119, 0.08);
+      position: relative;
+      padding-bottom: 140px; /* Player bar နေရာစာ */
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #db2777, #f472b6);
+      color: white; padding: 18px 16px 14px;
+      border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+      position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.2);
+    }
+    .header h1 { margin: 0 0 12px 0; font-size: 19px; text-align: center; letter-spacing: 0.5px; }
+    .search-box {
+      width: 100%; padding: 10px 14px;
+      border: none; border-radius: 25px;
+      font-size: 14px; outline: none;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+    }
+
+    /* Category Scrollable Tabs */
+    .category-bar {
+      display: flex; gap: 8px;
+      overflow-x: auto; padding: 14px 16px 8px;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      white-space: nowrap; padding: 8px 14px;
+      border-radius: 20px; border: 1.5px solid #fbcfe8;
+      background: #fff; color: #be185d;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .cat-btn.active {
+      background: #db2777; color: white; border-color: #db2777;
+      box-shadow: 0 2px 8px rgba(219, 39, 119, 0.3);
+    }
+
+    /* Song List */
+    .song-list { padding: 8px 16px; flex: 1; }
+    .song-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; margin-bottom: 10px;
+      background: #fff; border: 1px solid #fce7f3;
+      border-radius: 14px; cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .song-card:active { transform: scale(0.98); }
+    .song-card.playing {
+      background: #fdf2f8; border-color: #db2777;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.12);
+    }
+    .song-left { display: flex; align-items: center; gap: 12px; overflow: hidden; }
+    .music-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #fce7f3; color: #db2777;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .song-card.playing .music-icon { background: #db2777; color: white; }
+    .song-details { overflow: hidden; }
+    .song-title {
+      font-size: 15px; font-weight: 700; color: #1f2937;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .song-artist {
+      font-size: 12px; color: #6b7280;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fav-btn {
+      background: none; border: none; font-size: 20px;
+      cursor: pointer; padding: 6px; color: #d1d5db;
+    }
+    .fav-btn.liked { color: #e11d48; }
+
+    /* Lyrics Modal / Drawer */
+    .lyrics-modal {
+      position: fixed; inset: 0;
+      background: rgba(255, 255, 255, 0.98);
+      z-index: 50; display: none;
+      flex-direction: column;
+      max-width: 480px; margin: 0 auto;
+    }
+    .lyrics-modal.open { display: flex; }
+    .lyrics-header {
+      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #fbcfe8; background: #fdf2f8;
+    }
+    .lyrics-header h3 { margin: 0; font-size: 16px; color: #be185d; }
+    .close-lyrics {
+      background: #fce7f3; border: none; color: #be185d;
+      padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .lyrics-body {
+      flex: 1; overflow-y: auto; padding: 30px 20px;
+      text-align: center; scroll-behavior: smooth;
+    }
+    .lyric-line {
+      font-size: 16px; color: #9ca3af;
+      margin: 14px 0; transition: 0.3s; line-height: 1.6;
+    }
+    .lyric-line.active {
+      color: #db2777; font-size: 19px; font-weight: 700; transform: scale(1.03);
+    }
+
+    /* Fixed Bottom Player */
+    .player-bar {
+      position: fixed; bottom: 0; width: 100%; max-width: 480px;
+      background: #ffffff; border-top: 1px solid #fbcfe8;
+      padding: 10px 16px 14px; z-index: 20;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.06);
+    }
+    .now-playing-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .np-info { overflow: hidden; flex: 1; padding-right: 10px; }
+    .np-title { font-size: 14px; font-weight: 700; color: #be185d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .np-artist { font-size: 11px; color: #6b7280; }
+    .lyrics-toggle-btn {
+      background: #fce7f3; color: #be185d; border: none;
+      padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .progress-row {
+      display: flex; align-items: center; gap: 8px; font-size: 11px; color: #6b7280; margin-bottom: 8px;
+    }
+    input[type="range"] {
+      flex: 1; accent-color: #db2777; height: 4px; cursor: pointer;
+    }
+    .controls-row {
+      display: flex; justify-content: center; align-items: center; gap: 24px;
+    }
+    .ctrl-btn {
+      background: none; border: none; font-size: 22px; color: #4b5563; cursor: pointer;
+    }
+    .play-pause-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #db2777; color: white; border: none;
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.35); cursor: pointer;
+    }
+    .empty-msg { text-align: center; color: #9ca3af; margin-top: 40px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Header & Search -->
+  <div class="header">
+    <h1>💍 မင်္ဂလာတေး & အချစ်သီချင်းများ</h1>
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 သီချင်းအမည် (သို့) အဆိုတော် ရှာရန်..." oninput="filterSongs()" />
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-bar" id="categoryBar">
+    <button class="cat-btn active" onclick="selectCategory('ALL', this)">အားလုံး</button>
+    <button class="cat-btn" onclick="selectCategory('မင်္ဂလာစုံတွဲတေးများ', this)">မင်္ဂလာစုံတွဲတေးများ</button>
+    <button class="cat-btn" onclick="selectCategory('အမျိုးသားဆို အချစ်သီချင်း', this)">အမျိုးသားဆို</button>
+    <button class="cat-btn" onclick="selectCategory('အမျိုးသမီးဆို အချစ်သီချင်း', this)">အမျိုးသမီးဆို</button>
+    <button class="cat-btn" onclick="selectCategory('ခေတ်ပေါ် စုံတွဲအချစ်သီချင်း', this)">ခေတ်ပေါ်စုံတွဲ</button>
+    <button class="cat-btn" onclick="selectCategory('FAV', this)">❤️ အကြိုက်ဆုံး</button>
+  </div>
+
+  <!-- Song List -->
+  <div class="song-list" id="songList">
+    <div class="empty-msg">သီချင်းများ ဖတ်နေပါသည်... ခဏစောင့်ပါ</div>
+  </div>
+
+  <!-- Fullscreen Lyrics Drawer -->
+  <div class="lyrics-modal" id="lyricsModal">
+    <div class="lyrics-header">
+      <h3 id="lyricsSongTitle">သီချင်းစာသား</h3>
+      <button class="close-lyrics" onclick="toggleLyrics()">ပိတ်မည် ✕</button>
+    </div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+  </div>
+
+  <!-- Bottom Music Player -->
+  <div class="player-bar">
+    <div class="now-playing-row">
+      <div class="np-info">
+        <div class="np-title" id="npTitle">သီချင်းတစ်ပုဒ် ရွေးချယ်ပါ</div>
+        <div class="np-artist" id="npArtist">မင်္ဂလာစုံတွဲ & အချစ်တေးများ</div>
+      </div>
+      <button class="lyrics-toggle-btn" onclick="toggleLyrics()">📝 စာသားကြည့်ရန်</button>
+    </div>
+
+    <div class="progress-row">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekAudio()" />
+      <span id="durationTime">0:00</span>
+    </div>
+
+    <div class="controls-row">
+      <button class="ctrl-btn" onclick="prevSong()">⏮</button>
+      <button class="play-pause-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" onclick="nextSong()">⏭</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audioPlayer" preload="metadata"></audio>
+
+<script>
+  // ==========================================
+  // ၁။ Admin App တွင် ထည့်ခဲ့သည့် Supabase အချက်အလက်များ ထည့်ပါ
+  // ==========================================
+  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let allSongs = [];
+  let filteredSongs = [];
+  let currentCategory = 'ALL';
+  let currentSongIndex = -1;
+  let parsedLyrics = [];
+  let favorites = JSON.parse(localStorage.getItem('wedding_favs') || '[]');
+
+  const audio = document.getElementById('audioPlayer');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const seekBar = document.getElementById('seekBar');
+
+  // Supabase မှ သီချင်းများ ဆွဲယူခြင်း
+  async function fetchSongs() {
+    const listDiv = document.getElementById('songList');
+    const { data, error } = await supabaseClient
+      .from('wedding_songs')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      listDiv.innerHTML = `<div class="empty-msg" style="color:#dc2626;">ချိတ်ဆက်မှု အမှားအယွင်းရှိပါသည်- ${error.message}</div>`;
+      return;
+    }
+
+    allSongs = data || [];
+    filterSongs();
+  }
+
+  // Category ရွေးချယ်ခြင်း
+  function selectCategory(cat, btnElement) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+    filterSongs();
+  }
+
+  // ရှာဖွေခြင်းနှင့် စစ်ထုတ်ခြင်း
+  function filterSongs() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    filteredSongs = allSongs.filter(song => {
+      const matchesCat =
+        currentCategory === 'ALL' ? true :
+        currentCategory === 'FAV' ? favorites.includes(song.id) :
+        song.category === currentCategory;
+
+      const matchesSearch =
+        song.title.toLowerCase().includes(query) ||
+        song.artist.toLowerCase().includes(query);
+
+      return matchesCat && matchesSearch;
+    });
+
+    renderSongList();
+  }
+
+  // သီချင်းစာရင်း ပြသခြင်း
+  function renderSongList() {
+    const listDiv = document.getElementById('songList');
+    if (filteredSongs.length === 0) {
+      listDiv.innerHTML = '<div class="empty-msg">သီချင်း မတွေ့ရှိပါ။</div>';
+      return;
+    }
+
+    const currentPlayingId = currentSongIndex >= 0 && allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+
+    listDiv.innerHTML = filteredSongs.map(song => {
+      const isPlaying = song.id === currentPlayingId;
+      const isLiked = favorites.includes(song.id);
+      return `
+        <div class="song-card ${isPlaying ? 'playing' : ''}" onclick="playSongById(${song.id})">
+          <div class="song-left">
+            <div class="music-icon">${isPlaying ? '🎶' : '🎵'}</div>
+            <div class="song-details">
+              <div class="song-title">${song.title}</div>
+              <div class="song-artist">${song.artist} • ${song.category}</div>
+            </div>
+          </div>
+          <button class="fav-btn ${isLiked ? 'liked' : ''}" onclick="toggleFavorite(event, ${song.id})">
+            ${isLiked ? '❤️' : '🤍'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // အကြိုက်ဆုံး မှတ်သားခြင်း
+  function toggleFavorite(event, id) {
+    event.stopPropagation();
+    if (favorites.includes(id)) {
+      favorites = favorites.filter(favId => favId !== id);
+    } else {
+      favorites.push(id);
+    }
+    localStorage.setItem('wedding_favs', JSON.stringify(favorites));
+    filterSongs();
+  }
+
+  // သီချင်း ဖွင့်ခြင်း
+  function playSongById(id) {
+    const index = allSongs.findIndex(s => s.id === id);
+    if (index === -1) return;
+    currentSongIndex = index;
+    const song = allSongs[index];
+
+    audio.src = song.audio_url;
+    audio.play();
+    playPauseBtn.innerText = '⏸';
+
+    document.getElementById('npTitle').innerText = song.title;
+    document.getElementById('npArtist').innerText = song.artist;
+    document.getElementById('lyricsSongTitle').innerText = song.title + ' - စာသား';
+
+    parseLRC(song.lyrics || '');
+    renderSongList();
+    updateMediaSession(song);
+  }
+
+  function togglePlay() {
+    if (!audio.src) {
+      if (filteredSongs.length > 0) playSongById(filteredSongs[0].id);
+      return;
+    }
+    if (audio.paused) {
+      audio.play();
+      playPauseBtn.innerText = '⏸';
+    } else {
+      audio.pause();
+      playPauseBtn.innerText = '▶';
+    }
+  }
+
+  function nextSong() {
+    if (allSongs.length === 0) return;
+    const nextIdx = (currentSongIndex + 1) % allSongs.length;
+    playSongById(allSongs[nextIdx].id);
+  }
+
+  function prevSong() {
+    if (allSongs.length === 0) return;
+    const prevIdx = (currentSongIndex - 1 + allSongs.length) % allSongs.length;
+    playSongById(allSongs[prevIdx].id);
+  }
+
+  // Audio Progress & Synced Lyrics Update
+  audio.addEventListener('timeupdate', () => {
+    if (!isNaN(audio.duration)) {
+      seekBar.value = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('currentTime').innerText = formatTime(audio.currentTime);
+      document.getElementById('durationTime').innerText = formatTime(audio.duration);
+    }
+    syncLyrics(audio.currentTime);
+  });
+
+  audio.addEventListener('ended', nextSong);
+
+  function seekAudio() {
+    if (!isNaN(audio.duration)) {
+      audio.currentTime = (seekBar.value / 100) * audio.duration;
+    }
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  // LRC စာသား ခွဲခြမ်းစိတ်ဖြာခြင်း
+  function parseLRC(lrcText) {
+    const body = document.getElementById('lyricsBody');
+    parsedLyrics = [];
+    if (!lrcText.trim()) {
+      body.innerHTML = '<p style="color:#9ca3af; margin-top:40px;">ဤသီချင်းအတွက် စာသား မထည့်သွင်းရသေးပါ။</p>';
+      return;
+    }
+
+    const lines = lrcText.split('\n');
+    const timeRegex = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/;
+
+    lines.forEach(line => {
+      const match = line.match(timeRegex);
+      if (match) {
+        const min = parseInt(match[1]);
+        const sec = parseInt(match[2]);
+        const ms = parseInt(match[3].padEnd(3, '0'));
+        const time = min * 60 + sec + ms / 1000;
+        const text = line.replace(timeRegex, '').trim();
+        if (text) parsedLyrics.push({ time, text });
+      } else if (line.trim()) {
+        parsedLyrics.push({ time: -1, text: line.trim() });
+      }
+    });
+
+    body.innerHTML = parsedLyrics.map((item, idx) =>
+      `<div class="lyric-line" id="lyric-${idx}">${item.text}</div>`
+    ).join('');
+  }
+
+  function syncLyrics(currentTime) {
+    if (parsedLyrics.length === 0) return;
+    let activeIdx = -1;
+    for (let i = 0; i < parsedLyrics.length; i++) {
+      if (parsedLyrics[i].time !== -1 && currentTime >= parsedLyrics[i].time) {
+        activeIdx = i;
+      }
+    }
+
+    document.querySelectorAll('.lyric-line').forEach((el, idx) => {
+      if (idx === activeIdx) {
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  function toggleLyrics() {
+    document.getElementById('lyricsModal').classList.toggle('open');
+  }
+
+  // Background Play (Media Session API)
+  function updateMediaSession(song) {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song.title,
+        artist: song.artist,
+        album: song.category
+      });
+      navigator.mediaSession.setActionHandler('play', togglePlay);
+      navigator.mediaSession.setActionHandler('pause', togglePlay);
+      navigator.mediaSession.setActionHandler('previoustrack', prevSong);
+      navigator.mediaSession.setActionHandler('nexttrack', nextSong);
+    }
+  }
+
+  // စတင်ချိန်တွင် သီချင်းများ ဆွဲယူရန်
+  fetchSongs();
+</script>
+
+</body>
+</html>
