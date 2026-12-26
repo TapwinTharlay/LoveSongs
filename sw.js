@@ -1,4 +1,4 @@
-const CACHE_NAME = "wedding-app-shell-v5";
+const CACHE_NAME = "wedding-app-shell-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
