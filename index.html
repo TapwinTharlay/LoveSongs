@@ -1047,10 +1047,10 @@
     });
 
     var offlineCnt = allSongs.filter(function(s) {
-      return downloadedIds.indexOf(s.id) !== -1;
+      return hasIdInList(downloadedIds, s.id);
     }).length;
     var favCnt = allSongs.filter(function(s) {
-      return favorites.indexOf(s.id) !== -1;
+      return hasIdInList(favorites, s.id);
     }).length;
 
     document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီးသီချင်းများ (" + offlineCnt + ")";
@@ -1221,8 +1221,8 @@
     filteredSongs = allSongs.filter(function(song) {
       var matchesCat =
         currentCategory === "ALL" ? true :
-        currentCategory === "OFFLINE" ? downloadedIds.indexOf(song.id) !== -1 :
-        currentCategory === "FAV" ? favorites.indexOf(song.id) !== -1 :
+        currentCategory === "OFFLINE" ? hasIdInList(downloadedIds, song.id) :
+        currentCategory === "FAV" ? hasIdInList(favorites, song.id) :
         song.category === currentCategory;
 
       var matchesSearch =
@@ -1232,6 +1232,15 @@
       return matchesCat && matchesSearch;
     });
     renderSongList();
+  }
+
+    function isSameId(a, b) {
+    if (a === null || a === undefined || b === null || b === undefined) return false;
+    return String(a) === String(b);
+  }
+
+  function hasIdInList(list, id) {
+    return list.some(function(item) { return isSameId(item, id); });
   }
 
   function buildSongItemsHTML(songsArray, catType, closeOverlayOnPlay) {
@@ -1250,17 +1259,18 @@
       : null;
 
     return songsArray.map(function(song, idx) {
-      var isPlaying = song.id === currentPlayingId;
-      var isLiked = favorites.indexOf(song.id) !== -1;
-      var isDownloaded = downloadedIds.indexOf(song.id) !== -1;
-      var isDownloading = downloadingSet.has(song.id);
+      var isPlaying = isSameId(song.id, currentPlayingId);
+      var isLiked = hasIdInList(favorites, song.id);
+      var isDownloaded = hasIdInList(downloadedIds, song.id);
+      var isDownloading = downloadingSet.has(String(song.id));
 
       var dlIcon = isDownloading ? "⏳" : (isDownloaded ? "✅" : "⬇️");
       var dlClass = isDownloaded ? "saved" : "";
       var numText = isPlaying ? "▶" : (idx + 1);
       var heartIcon = isLiked ? "❤️" : "🤍";
+      var safeId = String(song.id).replace(/'/g, "\\'");
 
-      return '<div class="song-item ' + (isPlaying ? "active" : "") + '" onclick="playSongById(' + song.id + ', ' + closeOverlayOnPlay + ')">' +
+      return '<div class="song-item ' + (isPlaying ? "active" : "") + '" onclick="playSongById(\'' + safeId + '\', ' + closeOverlayOnPlay + ')">' +
         '<div class="item-left">' +
           '<div class="track-num">' + numText + '</div>' +
           '<div class="item-info">' +
@@ -1269,8 +1279,8 @@
           '</div>' +
         '</div>' +
         '<div class="item-actions">' +
-          '<button class="mini-btn ' + dlClass + '" onclick="toggleDownload(event, ' + song.id + ')">' + dlIcon + '</button>' +
-          '<button class="mini-btn" onclick="toggleFavorite(event, ' + song.id + ')">' + heartIcon + '</button>' +
+          '<button class="mini-btn ' + dlClass + '" onclick="toggleDownload(event, \'' + safeId + '\')">' + dlIcon + '</button>' +
+          '<button class="mini-btn" onclick="toggleFavorite(event, \'' + safeId + '\')">' + heartIcon + '</button>' +
         '</div>' +
       '</div>';
     }).join("");
@@ -1286,8 +1296,8 @@
     var list = allSongs.filter(function(song) {
       var matchesCat =
         overlayCategory === "ALL" ? true :
-        overlayCategory === "OFFLINE" ? downloadedIds.indexOf(song.id) !== -1 :
-        overlayCategory === "FAV" ? favorites.indexOf(song.id) !== -1 :
+        overlayCategory === "OFFLINE" ? hasIdInList(downloadedIds, song.id) :
+        overlayCategory === "FAV" ? hasIdInList(favorites, song.id) :
         song.category === overlayCategory;
 
       var matchesSearch =
@@ -1309,14 +1319,16 @@
 
   async function toggleDownload(event, id) {
     event.stopPropagation();
-    var song = allSongs.find(function(s) { return s.id === id; });
+    var song = allSongs.find(function(s) { return isSameId(s.id, id); });
     if (!song || !("caches" in window)) return;
 
-    if (downloadedIds.indexOf(id) !== -1) {
+    var keyId = String(song.id);
+
+    if (hasIdInList(downloadedIds, song.id)) {
       if (!confirm('"' + song.title + '" ကို Offline သိမ်းဆည်းမှုမှ ပြန်ဖျက်မလား?')) return;
       var cache = await caches.open(CACHE_NAME);
       await cache.delete(song.audio_url);
-      downloadedIds = downloadedIds.filter(function(dId) { return dId !== id; });
+      downloadedIds = downloadedIds.filter(function(dId) { return !isSameId(dId, song.id); });
       localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
       refreshAllViews();
       return;
@@ -1327,8 +1339,8 @@
       return;
     }
 
-    if (downloadingSet.has(id)) return;
-    downloadingSet.add(id);
+    if (downloadingSet.has(keyId)) return;
+    downloadingSet.add(keyId);
     refreshAllViews();
 
     try {
@@ -1336,22 +1348,25 @@
       if (!response.ok) throw new Error("Download မအောင်မြင်ပါ");
       var cacheObj = await caches.open(CACHE_NAME);
       await cacheObj.put(song.audio_url, response);
-      downloadedIds.push(id);
+      downloadedIds.push(song.id);
       localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
     } catch (err) {
       alert("Download ဆွဲ၍မရပါ- " + err.message);
     } finally {
-      downloadingSet.delete(id);
+      downloadingSet.delete(keyId);
       refreshAllViews();
     }
   }
 
   function toggleFavorite(event, id) {
     event.stopPropagation();
-    if (favorites.indexOf(id) !== -1) {
-      favorites = favorites.filter(function(favId) { return favId !== id; });
+    var song = allSongs.find(function(s) { return isSameId(s.id, id); });
+    if (!song) return;
+
+    if (hasIdInList(favorites, song.id)) {
+      favorites = favorites.filter(function(favId) { return !isSameId(favId, song.id); });
     } else {
-      favorites = favorites.concat([id]);
+      favorites = favorites.concat([song.id]);
     }
     localStorage.setItem("wedding_favs", JSON.stringify(favorites));
     refreshAllViews();
@@ -1380,7 +1395,7 @@
   }
 
   async function playSongById(id, closeOverlayAfter) {
-    var index = allSongs.findIndex(function(s) { return s.id === id; });
+    var index = allSongs.findIndex(function(s) { return isSameId(s.id, id); });
     if (index === -1) return;
     currentSongIndex = index;
     var song = allSongs[index];
@@ -1400,8 +1415,12 @@
     }
 
     lastActiveIdx = -1;
+    audio.pause();
     audio.src = playUrl;
-    audio.play();
+    audio.load();
+    audio.play().catch(function(err) {
+      console.log("Playback error:", err);
+    });
     setPlayUI(true);
 
     document.getElementById("heroCategory").innerText = song.category;
@@ -1413,6 +1432,7 @@
     renderSongList();
 
     if (closeOverlayAfter) {
+      returnToCategorySheetOnBack = false;
       closeAllSheets(true);
     }
   }
@@ -1430,6 +1450,7 @@
       setPlayUI(false);
     }
   }
+
   function skipSeconds(sec) {
     if (!isNaN(audio.duration)) {
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + sec));
@@ -1452,10 +1473,15 @@
   }
 
   function getActiveCategoryPlaylist() {
-    var currentSong = currentSongIndex >= 0 ? allSongs[currentSongIndex] : null;
-    if (currentCategory === "ALL" && currentSong && currentSong.category) {
-      var sameCat = allSongs.filter(function(s) { return s.category === currentSong.category; });
-      if (sameCat.length > 0) return sameCat;
+    if (currentCategory === "OFFLINE") {
+      return allSongs.filter(function(s) { return hasIdInList(downloadedIds, s.id); });
+    }
+    if (currentCategory === "FAV") {
+      return allSongs.filter(function(s) { return hasIdInList(favorites, s.id); });
+    }
+    if (currentCategory !== "ALL") {
+      var catList = allSongs.filter(function(s) { return s.category === currentCategory; });
+      if (catList.length > 0) return catList;
     }
     return filteredSongs.length > 0 ? filteredSongs : allSongs;
   }
@@ -1464,16 +1490,18 @@
     var listToUse = getActiveCategoryPlaylist();
     if (listToUse.length === 0) return;
     var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
-    var pos = listToUse.findIndex(function(s) { return s.id === currentId; });
-    playSongById(listToUse[(pos + 1) % listToUse.length].id, false);
+    var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
+    var nextPos = pos === -1 ? 0 : (pos + 1) % listToUse.length;
+    playSongById(listToUse[nextPos].id, false);
   }
 
   function prevSong() {
     var listToUse = getActiveCategoryPlaylist();
     if (listToUse.length === 0) return;
     var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
-    var pos = listToUse.findIndex(function(s) { return s.id === currentId; });
-    playSongById(listToUse[(pos - 1 + listToUse.length) % listToUse.length].id, false);
+    var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
+    var prevPos = pos === -1 ? 0 : (pos - 1 + listToUse.length) % listToUse.length;
+    playSongById(listToUse[prevPos].id, false);
   }
 
   audio.addEventListener("timeupdate", function() {
