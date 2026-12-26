@@ -849,7 +849,8 @@
   var downloadingSet = new Set();
   var playMode = "ALL";
   var karaokeRaf = null;
-  var isHandlingBack = false;
+    var isHandlingBack = false;
+  var returnToCategorySheetOnBack = false;
 
   var audio = document.getElementById("audioPlayer");
   var playPauseBtn = document.getElementById("playPauseBtn");
@@ -869,6 +870,10 @@
 
   function isAnySheetOpen() {
     return document.getElementById("sheetBackdrop").classList.contains("open");
+  }
+
+  function isOverlaySongSheetOpen() {
+    return document.getElementById("overlaySongSheet").classList.contains("open");
   }
 
   function isLyricsOpen() {
@@ -892,10 +897,20 @@
     if (isHandlingBack) return;
     isHandlingBack = true;
 
-    if (isAnySheetOpen()) {
+    if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
+      returnToCategorySheetOnBack = false;
+      openCategorySheet(true);
+      pushBackTrap();
+    } else if (isAnySheetOpen()) {
+      returnToCategorySheetOnBack = false;
       closeAllSheets(true);
       pushBackTrap();
+    } else if (!isLyricsOpen() && returnToCategorySheetOnBack) {
+      returnToCategorySheetOnBack = false;
+      openCategorySheet(true);
+      pushBackTrap();
     } else if (isLyricsOpen()) {
+      returnToCategorySheetOnBack = false;
       setLyricsBoxVisible(false, true);
       pushBackTrap();
     }
@@ -958,11 +973,13 @@
   }
 
   function handleNavAll() {
+    returnToCategorySheetOnBack = false;
     updateBottomNavActive("navBtnAll");
-    openCategorySheet();
+    openCategorySheet(false);
   }
 
   function handleNavOffline() {
+    returnToCategorySheetOnBack = false;
     if (isLyricsOpen()) {
       openOverlaySongSheet("OFFLINE", "📥 ဒေါင်းထားသော သီချင်းများ");
       updateBottomNavActive("navBtnOffline");
@@ -976,6 +993,7 @@
   }
 
   function handleNavFav() {
+    returnToCategorySheetOnBack = false;
     if (isLyricsOpen()) {
       openOverlaySongSheet("FAV", "❤️ ရွေးမှတ်ထားသော သီချင်းများ");
       updateBottomNavActive("navBtnFav");
@@ -1000,16 +1018,17 @@
     if (!wasOpen) pushBackTrap();
   }
 
-  function openCategorySheet() {
+  function openCategorySheet(fromBack) {
     var wasOpen = isAnySheetOpen();
     closeAllSheets(true);
     renderCategoryOptions();
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("categorySheet").classList.add("open");
-    if (!wasOpen) pushBackTrap();
+    if (!wasOpen && !fromBack) pushBackTrap();
   }
 
   function openCreatorSheet() {
+    returnToCategorySheetOnBack = false;
     var wasOpen = isAnySheetOpen();
     closeAllSheets(true);
     updateBottomNavActive("navBtnCreator");
@@ -1067,12 +1086,14 @@
     currentCategory = catKey;
     document.getElementById("activeCatLabel").innerText = displayLabel;
     filterSongs();
+    returnToCategorySheetOnBack = true;
 
     if (isLyricsOpen()) {
       openOverlaySongSheet(catKey, displayLabel);
       updateBottomNavActive("navBtnAll");
     } else {
       closeAllSheets(true);
+      pushBackTrap();
     }
   }
   async function fetchSongs() {
