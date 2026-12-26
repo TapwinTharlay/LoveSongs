@@ -1150,54 +1150,73 @@
     filterSongs();
   }
 
+    var hasArmedBackTrap = false;
+
   function pushBackTrap() {
     try {
-      window.history.pushState({ appStep: true }, "");
+      if (!window.history.state || !window.history.state.appStep) {
+        window.history.pushState({ appStep: true }, "");
+      }
     } catch (e) {}
   }
+
+  function armBackTrapOnInteraction() {
+    if (!hasArmedBackTrap) {
+      hasArmedBackTrap = true;
+      try {
+        window.history.replaceState({ appBase: true }, "");
+        window.history.pushState({ appStep: true }, "");
+      } catch (e) {}
+    } else {
+      pushBackTrap();
+    }
+  }
+
+  document.addEventListener("touchstart", armBackTrapOnInteraction, { passive: true });
+  document.addEventListener("click", armBackTrapOnInteraction, { passive: true });
 
   window.addEventListener("load", function() {
     try {
       window.history.replaceState({ appBase: true }, "");
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } catch (e) {}
   });
 
-  window.addEventListener("popstate", function() {
+    window.addEventListener("popstate", function() {
     if (isExitingApp) return;
     if (isHandlingBack) return;
     isHandlingBack = true;
 
     if (isAppModalOpen()) {
       closeAppModal();
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (isCategorySheetOpen()) {
       closeAllSheets(true);
       if (currentCategory !== "ALL") {
         resetToHomeAllSongs();
       }
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (isAnySheetOpen()) {
       returnToCategorySheetOnBack = false;
       closeAllSheets(true);
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (!isLyricsOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (!isLyricsOpen() && currentCategory !== "ALL") {
       resetToHomeAllSongs();
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else if (isLyricsOpen()) {
       returnToCategorySheetOnBack = false;
       setLyricsBoxVisible(false, true);
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
     } else {
-      pushBackTrap();
+      window.history.pushState({ appStep: true }, "");
       showAppConfirm(
         "ခံစားနားဆင် ချစ်တေးသံစဉ် App မှ ထွက်တော့မည်လား?",
         "App မှ ထွက်ရန်",
