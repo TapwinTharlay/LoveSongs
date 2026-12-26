@@ -12,7 +12,7 @@
       --bg-body: #f8f4f6;
       --bg-shell: #ffffff;
       --rose-deep: #881337;
-      --rose-main: #e11d48;
+      --rose-main: #be123c;
       --rose-soft: #fff1f2;
       --rose-border: #fecdd3;
       --text-dark: #1f2937;
@@ -48,11 +48,11 @@
       box-shadow: 0 0 30px rgba(136, 19, 55, 0.08);
     }
 
+    /* Top Header & Player */
     .top-fixed-zone {
       flex-shrink: 0;
       background: linear-gradient(180deg, #fff5f7 0%, #ffffff 100%);
-      padding: 8px 12px 6px;
-      border-bottom: 1px solid var(--rose-border);
+      padding: 10px 14px 8px;
       z-index: 15;
     }
 
@@ -60,7 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
     }
 
     .brand {
@@ -68,94 +68,58 @@
       align-items: center;
       gap: 6px;
       font-weight: 800;
-      font-size: 14.5px;
+      font-size: 16px;
       color: var(--rose-deep);
     }
 
     .net-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 20px;
-      background: var(--rose-soft);
-      color: var(--rose-deep);
-      border: 1px solid var(--rose-border);
-    }
-
-    .hero-player {
-      background: linear-gradient(135deg, #881337 0%, #be123c 55%, #e11d48 100%);
-      border-radius: 16px;
-      padding: 10px 12px 9px;
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(136, 19, 55, 0.2);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .player-top-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .cat-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffe4e6;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      padding: 2px 8px;
-      border-radius: 20px;
-    }
-
-    .lyrics-toggle-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 20px;
-      cursor: pointer;
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 1px solid #e5e7eb;
     }
 
-    .lyrics-toggle-btn.active {
-      background: #fde68a;
-      color: #881337;
-      border-color: #fde68a;
+    .hero-player {
+      background: linear-gradient(135deg, #881337 0%, #be123c 55%, #e11d48 100%);
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(136, 19, 55, 0.22);
     }
 
     .track-info-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
     .disc-art {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: radial-gradient(circle at center, #fde68a 0%, #f59e0b 22%, #1f2937 25%, #111827 100%);
-      border: 2px solid rgba(255, 255, 255, 0.45);
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      animation: spinDisc 9s linear infinite;
-      animation-play-state: paused;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
     }
 
     .hero-player.playing .disc-art {
-      animation-play-state: running;
+      animation: pulseArt 1.6s ease-in-out infinite;
     }
 
-    @keyframes spinDisc {
-      100% { transform: rotate(360deg); }
+    @keyframes pulseArt {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
     .track-titles {
@@ -163,69 +127,105 @@
       min-width: 0;
     }
 
-    .np-title {
-      font-size: 14.5px;
-      font-weight: 800;
+    .cat-line {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fecdd3;
+      margin-bottom: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .np-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
     .np-artist {
-      font-size: 11.5px;
-      color: #fecdd3;
+      font-size: 12.5px;
+      color: #ffe4e6;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .progress-wrap {
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-txt {
+      font-size: 11px;
+      color: #ffe4e6;
+      font-weight: 700;
+      min-width: 30px;
     }
 
     .progress-bar {
-      width: 100%;
+      flex: 1;
       accent-color: #fde68a;
       height: 4px;
       cursor: pointer;
-      display: block;
-    }
-
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #ffe4e6;
-      margin-top: 2px;
-      font-weight: 600;
     }
 
     .controls-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      position: relative;
+    }
+
+    .ctrl-mode-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 15px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .center-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
     }
 
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       border: none;
       color: #ffffff;
-      height: 32px;
-      min-width: 32px;
-      padding: 0 7px;
-      border-radius: 10px;
-      font-size: 12px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 14px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+
+    .skip-icon-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
     }
 
     .play-main-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: #ffffff;
       color: var(--rose-deep);
@@ -239,6 +239,37 @@
       justify-content: center;
     }
 
+    /* Full-width Lyrics Toggle Bar below Player */
+    .lyrics-bar-wrap {
+      padding: 6px 14px 8px;
+      flex-shrink: 0;
+    }
+
+    .lyrics-full-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #881337;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(136, 19, 55, 0.18);
+    }
+
+    .lyrics-full-btn.closed-state {
+      background: #fff1f2;
+      color: #881337;
+      border: 1.5px solid #fecdd3;
+      box-shadow: none;
+    }
+
+    /* Middle Content Zone */
     .middle-content-zone {
       flex: 1;
       min-height: 0;
@@ -253,11 +284,10 @@
       flex: 1;
       min-height: 0;
       flex-direction: column;
-      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
-      margin: 8px 12px;
-      border-radius: 18px;
-      border: 1.5px solid var(--rose-border);
-      box-shadow: 0 6px 20px rgba(136, 19, 55, 0.08);
+      background: #fff7f8;
+      margin: 2px 14px 10px;
+      border-radius: 16px;
+      border: 1px solid #fecdd3;
       overflow: hidden;
     }
 
@@ -265,48 +295,24 @@
       display: flex;
     }
 
-    .lyrics-box-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: #ffe4e6;
-      border-bottom: 1px solid var(--rose-border);
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--rose-deep);
-      flex-shrink: 0;
-    }
-
-    .lyrics-close-x {
-      background: #ffffff;
-      border: 1px solid var(--rose-border);
-      color: var(--rose-deep);
-      border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .lyrics-scroll-area {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 16px 14px 140px;
+      padding: 16px 14px 120px;
       text-align: center;
       scroll-behavior: smooth;
     }
 
     .lyric-line {
-      font-size: 15px;
-      font-weight: 600;
-      color: #374151;
-      line-height: 1.9;
-      padding: 4px 8px;
-      margin: 3px 0;
-      border-radius: 10px;
-      transition: transform 0.25s ease, color 0.25s ease;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.95;
+      padding: 8px 12px;
+      margin: 6px 0;
+      border-radius: 12px;
+      transition: all 0.2s ease;
     }
 
     .lyric-line.sung {
@@ -314,33 +320,18 @@
     }
 
     .lyric-line.active {
-      font-size: 17.5px;
+      font-size: 16.5px;
       font-weight: 800;
-      color: #1f2937;
-      background: rgba(254, 205, 211, 0.45);
-      transform: scale(1.02);
+      color: #881337;
+      background: #ffffff;
+      border: 1.5px solid #be123c;
+      box-shadow: 0 3px 10px rgba(190, 18, 60, 0.08);
     }
 
-    .lyric-line.active.line-sweep {
-      background-image: linear-gradient(
-        90deg,
-        #e11d48 0%,
-        #be123c var(--prog, 0%),
-        #1f2937 var(--prog, 0%),
-        #1f2937 100%
-      );
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .k-word.done { color: #be123c; }
+    .k-word.current { color: #d97706; }
 
-    .k-word { display: inline-block; color: #1f2937; }
-    .k-word.done { color: #e11d48; }
-    .k-word.current {
-      background-image: linear-gradient(90deg, #e11d48 0%, #d97706 var(--wprog, 50%), #1f2937 var(--wprog, 50%), #1f2937 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
+    /* Main Song List View */
     .main-song-view {
       flex: 1;
       min-height: 0;
@@ -355,9 +346,8 @@
 
     .search-filter-bar {
       flex-shrink: 0;
-      padding: 8px 12px 6px;
+      padding: 4px 14px 8px;
       background: #ffffff;
-      border-bottom: 1px solid #f3f4f6;
     }
 
     .active-cat-banner {
@@ -365,7 +355,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 6px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--rose-deep);
     }
@@ -376,7 +366,7 @@
       color: var(--rose-main);
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 14px;
       cursor: pointer;
     }
@@ -396,14 +386,14 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 6px 12px 18px;
+      padding: 4px 14px 18px;
     }
 
     .song-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 10px;
+      padding: 10px 10px;
       margin-bottom: 7px;
       border-radius: 13px;
       background: #ffffff;
@@ -500,38 +490,40 @@
       line-height: 1.7;
     }
 
+    /* Bottom Navigation Bar matching screenshot */
     .bottom-nav-bar {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       background: #ffffff;
-      border-top: 1.5px solid var(--rose-border);
-      padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+      border-top: 1px solid #f3e8ec;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
       z-index: 25;
-      box-shadow: 0 -4px 14px rgba(136, 19, 55, 0.06);
     }
 
     .nav-btn {
-      background: transparent;
-      border: none;
+      background: #fff8f9;
+      border: 1px solid #fecdd3;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 4px 2px;
-      border-radius: 10px;
+      gap: 3px;
+      padding: 7px 3px;
+      border-radius: 12px;
       cursor: pointer;
-      color: var(--text-muted);
+      color: #881337;
     }
 
     .nav-btn.active {
-      color: var(--rose-main);
-      background: var(--rose-soft);
+      color: #ffffff;
+      background: #9f1239;
+      border-color: #9f1239;
     }
 
     .nav-icon {
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1.1;
     }
 
@@ -539,8 +531,12 @@
       font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
+    /* Sheets & Modals */
     .sheet-backdrop {
       position: absolute;
       inset: 0;
@@ -739,7 +735,6 @@
       font-size: 13.5px;
       font-weight: 700;
       text-decoration: none;
-      box-shadow: 0 2px 8px rgba(136, 19, 55, 0.06);
     }
 
     .creator-tag {
@@ -813,46 +808,43 @@
     </div>
 
     <div class="hero-player" id="heroPlayer">
-      <div class="player-top-meta">
-        <span class="cat-pill" id="heroCategory">WEDDING &amp; LOVE PLAYLIST</span>
-        <button class="lyrics-toggle-btn" id="lyricsToggleBtn" onclick="toggleLyricsBox()">📝 သီချင်းစာသား ကြည့်ရန်</button>
-      </div>
-
       <div class="track-info-row">
-        <div class="disc-art">🎵</div>
+        <div class="disc-art">••••</div>
         <div class="track-titles">
+          <div class="cat-line" id="heroCategory">WEDDING &amp; LOVE PLAYLIST</div>
           <div class="np-title" id="npTitle">သီချင်းတစ်ပုဒ် ရွေးချယ်နားဆင်ပါ</div>
           <div class="np-artist" id="npArtist">အောက်ပါစာရင်းမှ နှစ်သက်ရာသီချင်းကို နှိပ်ပါ</div>
         </div>
       </div>
 
       <div class="progress-wrap">
+        <span class="time-txt" id="currentTime">0:00</span>
         <input type="range" class="progress-bar" id="seekBar" value="0" min="0" max="100" oninput="seekAudio()" />
-        <div class="time-row">
-          <span id="currentTime">0:00</span>
-          <span id="durationTime">0:00</span>
-        </div>
+        <span class="time-txt" style="text-align:right;" id="durationTime">0:00</span>
       </div>
 
       <div class="controls-row">
-        <button class="ctrl-btn" id="playModeBtn" onclick="cyclePlayMode()">🔁 All</button>
-        <button class="ctrl-btn" onclick="skipSeconds(-10)">-10s</button>
-        <button class="ctrl-btn" onclick="prevSong()">⏮</button>
-        <button class="play-main-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
-        <button class="ctrl-btn" onclick="nextSong()">⏭</button>
-        <button class="ctrl-btn" onclick="skipSeconds(10)">+10s</button>
+        <button class="ctrl-mode-btn" id="playModeBtn" onclick="cyclePlayMode()">🔁 All</button>
+        <div class="center-controls">
+          <button class="ctrl-btn" onclick="skipSeconds(-10)">-10s</button>
+          <button class="skip-icon-btn" onclick="prevSong()">⏮</button>
+          <button class="play-main-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+          <button class="skip-icon-btn" onclick="nextSong()">⏭</button>
+          <button class="ctrl-btn" onclick="skipSeconds(10)">+10s</button>
+        </div>
+        <div style="width:46px;"></div>
       </div>
     </div>
   </div>
 
+  <div class="lyrics-bar-wrap">
+    <button class="lyrics-full-btn closed-state" id="lyricsToggleBtn" onclick="toggleLyricsBox()">📝 သီချင်းစာသား ကြည့်ရန်</button>
+  </div>
+
   <div class="middle-content-zone">
     <div class="lyrics-center-box" id="lyricsCenterBox">
-      <div class="lyrics-box-header">
-        <span>🎤 ကာရာအိုကေ သီချင်းစာသား</span>
-        <button class="lyrics-close-x" onclick="setLyricsBoxVisible(false)">ပိတ်မည် ✕</button>
-      </div>
       <div class="lyrics-scroll-area" id="lyricsPanel">
-        <p style="color:#374151;font-size:14px;font-weight:600;margin:auto;">သီချင်းတစ်ပုဒ် ဖွင့်လိုက်ပါက ကာရာအိုကေ စာသားများ ဤနေရာတွင် ပေါ်လာပါမည်။</p>
+        <p style="color:#374151;font-size:14px;font-weight:600;margin:auto;">သီချင်းတစ်ပုဒ် ဖွင့်လိုက်ပါက စာသားများ ဤနေရာတွင် ပေါ်လာပါမည်။</p>
       </div>
     </div>
 
@@ -878,14 +870,14 @@
     </button>
     <button class="nav-btn" id="navBtnOffline" onclick="handleNavOffline()">
       <span class="nav-icon">📥</span>
-      <span class="nav-label" id="navOfflineLabel">ဒေါင်းပြီးသီချင်းများ</span>
+      <span class="nav-label" id="navOfflineLabel">ဒေါင်းပြီးသီချင်းများ (0)</span>
     </button>
     <button class="nav-btn" id="navBtnFav" onclick="handleNavFav()">
-      <span class="nav-icon">❤</span>
+      <span class="nav-icon">❤️</span>
       <span class="nav-label" id="navFavLabel">ရွေးထားသည့်သီချင်းများ</span>
     </button>
     <button class="nav-btn" id="navBtnCreator" onclick="openCreatorSheet()">
-      <span class="nav-icon">ℹ</span>
+      <span class="nav-icon">ℹ️</span>
       <span class="nav-label">ဖန်တီးသူ</span>
     </button>
   </div>
@@ -1057,7 +1049,7 @@
     return document.getElementById("customModalOverlay").classList.contains("open");
   }
 
-  /* Android Back Button Trap with User-Activated History State */
+  /* Android Back Button Exit Confirmation Guard */
   function ensureBackGuard() {
     if (isExitingApp) return;
     try {
@@ -1159,12 +1151,12 @@
     if (show) {
       box.classList.add("show");
       songView.classList.add("hidden");
-      btn.classList.add("active");
+      btn.classList.remove("closed-state");
       btn.innerText = "🔼 သီချင်းစာသား ပိတ်ရန်";
     } else {
       box.classList.remove("show");
       songView.classList.remove("hidden");
-      btn.classList.remove("active");
+      btn.classList.add("closed-state");
       btn.innerText = "📝 သီချင်းစာသား ကြည့်ရန်";
     }
   }
@@ -1178,6 +1170,8 @@
       var el = document.getElementById(id);
       if (el) el.classList.toggle("active", id === activeBtnId);
     });
+    var offlineCnt = allSongs.filter(function(s) { return hasIdInList(downloadedIds, s.id); }).length;
+    document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီးသီချင်းများ (" + offlineCnt + ")";
   }
 
   function syncNavToCurrentCat() {
@@ -1209,13 +1203,13 @@
   function handleNavFav() {
     returnToCategorySheetOnBack = false;
     if (document.getElementById("lyricsCenterBox").classList.contains("show")) {
-      openOverlaySongSheet("FAV", "❤ ရွေးထားသည့်သီချင်းများ");
+      openOverlaySongSheet("FAV", "❤️ ရွေးထားသည့်သီချင်းများ");
       updateBottomNavActive("navBtnFav");
       return;
     }
     closeAllSheets();
     currentCategory = "FAV";
-    document.getElementById("activeCatLabel").innerText = "❤ ရွေးထားသည့်သီချင်းများ";
+    document.getElementById("activeCatLabel").innerText = "❤️ ရွေးထားသည့်သီချင်းများ";
     updateBottomNavActive("navBtnFav");
     filterSongs();
   }
@@ -1581,6 +1575,11 @@
     var listToUse = getActiveCategoryPlaylist();
     if (listToUse.length === 0) return;
     var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+    var pos = listToUse.findIndex(function(s) { return isSameId(s.id, current
+  function prevSong() {
+    var listToUse = getActiveCategoryPlaylist();
+    if (listToUse.length === 0) return;
+    var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
     var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
     playSongById(listToUse[pos === -1 ? 0 : (pos - 1 + listToUse.length) % listToUse.length].id, false);
   }
@@ -1675,29 +1674,16 @@
     }).join("");
   }
 
-  function updateWordHighlight(idx, item, currentTime, nextLineTime) {
+  function updateWordHighlight(idx, item, currentTime) {
     var activeWordIdx = -1;
     for (var w = 0; w < item.words.length; w++) {
       if (currentTime >= item.words[w].time) activeWordIdx = w;
     }
-    item.words.forEach(function(wObj, wIdx) {
+    item.words.forEach(function(_, wIdx) {
       var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
       if (!wEl) return;
-      if (wIdx < activeWordIdx) {
-        wEl.classList.remove("current");
-        wEl.classList.add("done");
-      } else if (wIdx === activeWordIdx) {
-        wEl.classList.remove("done");
-        wEl.classList.add("current");
-        var estEnd = wObj.time + Math.min(1.5, Math.max(0.45, wObj.text.trim().length * 0.12));
-        var wEnd = (wIdx + 1 < item.words.length) ? item.words[wIdx + 1].time : Math.min(nextLineTime, estEnd);
-        var wDur = Math.max(0.15, wEnd - wObj.time);
-        var wProg = Math.min(100, Math.max(0, ((currentTime - wObj.time) / wDur) * 100));
-        wEl.style.setProperty("--wprog", wProg.toFixed(1) + "%");
-      } else {
-        wEl.classList.remove("done", "current");
-        wEl.style.setProperty("--wprog", "0%");
-      }
+      wEl.classList.toggle("done", wIdx < activeWordIdx);
+      wEl.classList.toggle("current", wIdx === activeWordIdx);
     });
   }
 
@@ -1705,51 +1691,24 @@
     if (parsedLyrics.length === 0) return;
     var activeIdx = 0;
     for (var i = 0; i < parsedLyrics.length; i++) {
-      var item = parsedLyrics[i];
-      if (item.time === -1) continue;
-      if (currentTime >= item.time) {
-        activeIdx = i;
-        if (i + 1 < parsedLyrics.length && parsedLyrics[i + 1].time !== -1) {
-          var nextTime = parsedLyrics[i + 1].time;
-          var lineFinish = item.time + 4.2;
-          if (item.words && item.words.length > 0) {
-            var lastW = item.words[item.words.length - 1];
-            lineFinish = lastW.time + Math.min(1.5, Math.max(0.45, lastW.text.trim().length * 0.12));
-          }
-          var leadIn = Math.min(nextTime - 0.8, lineFinish + 0.35);
-          if (currentTime >= leadIn && currentTime >= item.time + 0.8) activeIdx = i + 1;
-        }
-      }
+      if (parsedLyrics[i].time !== -1 && currentTime >= parsedLyrics[i].time) activeIdx = i;
     }
 
     document.querySelectorAll(".lyric-line").forEach(function(el, idx) {
       var item = parsedLyrics[idx];
-      var nextLineTime = (idx + 1 < parsedLyrics.length && parsedLyrics[idx + 1].time !== -1)
-        ? parsedLyrics[idx + 1].time : (audio.duration || item.time + 4);
-
       if (idx < activeIdx) {
-        el.classList.remove("active", "line-sweep");
+        el.classList.remove("active");
         el.classList.add("sung");
       } else if (idx === activeIdx) {
         el.classList.remove("sung");
         el.classList.add("active");
-        if (item.words) {
-          el.classList.remove("line-sweep");
-          updateWordHighlight(idx, item, currentTime, nextLineTime);
-        } else {
-          el.classList.add("line-sweep");
-          var cappedEnd = Math.min(nextLineTime, item.time + 4.5);
-          var dur = Math.max(0.5, cappedEnd - item.time);
-          var prog = Math.min(100, Math.max(0, ((currentTime - item.time) / dur) * 100));
-          el.style.setProperty("--prog", prog.toFixed(1) + "%");
-        }
+        if (item.words) updateWordHighlight(idx, item, currentTime);
         if (lastActiveIdx !== activeIdx) {
           lastActiveIdx = activeIdx;
           el.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       } else {
-        el.classList.remove("active", "sung", "line-sweep");
-        el.style.setProperty("--prog", "0%");
+        el.classList.remove("active", "sung");
       }
     });
   }
