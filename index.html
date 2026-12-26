@@ -1353,12 +1353,16 @@
     if (allSongs.length > 0) filterSongs();
     if (!navigator.onLine) return;
 
+    var controller = new AbortController();
+    var timeoutId = setTimeout(function() { controller.abort(); }, 6000);
+
     try {
       var headers = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY };
       var results = await Promise.all([
-        fetch(SONGS_API + "?select=*&order=created_at.desc", { headers: headers }),
-        fetch(CATS_API + "?select=*&order=created_at.asc", { headers: headers })
+        fetch(SONGS_API + "?select=*&order=created_at.desc", { headers: headers, signal: controller.signal }),
+        fetch(CATS_API + "?select=*&order=created_at.asc", { headers: headers, signal: controller.signal })
       ]);
+      clearTimeout(timeoutId);
 
       if (results[0].ok) {
         var data = await results[0].json();
@@ -1373,7 +1377,8 @@
 
       refreshAllViews();
     } catch (err) {
-      console.log("Using cached data.");
+      clearTimeout(timeoutId);
+      console.log("Network slow or blocked, keeping cached songs.");
     }
   }
 
