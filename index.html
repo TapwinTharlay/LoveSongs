@@ -750,6 +750,74 @@
       padding: 36px 15px;
       font-size: 13.5px;
     }
+    .custom-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .custom-modal-overlay.open {
+      display: flex;
+    }
+    .custom-modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 15px 35px rgba(136, 19, 55, 0.25);
+      border: 1.5px solid var(--rose-border);
+      text-align: center;
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .custom-modal-icon {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+    .custom-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--rose-deep);
+      margin-bottom: 6px;
+    }
+    .custom-modal-msg {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #374151;
+      margin-bottom: 18px;
+    }
+    .custom-modal-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .c-modal-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--rose-border);
+    }
+    .c-modal-btn.cancel {
+      background: var(--rose-soft);
+      color: var(--rose-deep);
+    }
+    .c-modal-btn.confirm {
+      background: var(--rose-main);
+      color: #ffffff;
+      border-color: var(--rose-main);
+    }
   </style>
 </head>
 <body>
@@ -904,7 +972,14 @@
     </div>
   </div>
 </div>
-
+  <div class="custom-modal-overlay" id="customModalOverlay">
+    <div class="custom-modal-box">
+      <div class="custom-modal-icon" id="cModalIcon">💐</div>
+      <div class="custom-modal-title" id="cModalTitle">အသိပေးချက်</div>
+      <div class="custom-modal-msg" id="cModalMsg"></div>
+      <div class="custom-modal-btns" id="cModalBtns"></div>
+    </div>
+  </div>
 <audio id="audioPlayer" preload="metadata"></audio>
 
 <script>
@@ -940,13 +1015,51 @@
   var downloadingSet = new Set();
   var playMode = "ALL";
   var karaokeRaf = null;
-    var isHandlingBack = false;
+  var isHandlingBack = false;
   var returnToCategorySheetOnBack = false;
+  var isExitingApp = false;
 
   var audio = document.getElementById("audioPlayer");
   var playPauseBtn = document.getElementById("playPauseBtn");
   var heroPlayer = document.getElementById("heroPlayer");
   var seekBar = document.getElementById("seekBar");
+
+  function showAppAlert(msg, titleText, iconText) {
+    var overlay = document.getElementById("customModalOverlay");
+    document.getElementById("cModalIcon").innerText = iconText || "💐";
+    document.getElementById("cModalTitle").innerText = titleText || "အသိပေးချက်";
+    document.getElementById("cModalMsg").innerText = msg;
+    document.getElementById("cModalBtns").innerHTML =
+      '<button class="c-modal-btn confirm" onclick="closeAppModal()">အိုကေ (OK)</button>';
+    overlay.classList.add("open");
+  }
+
+  function showAppConfirm(msg, titleText, iconText, okLabel, cancelLabel, onConfirm) {
+    var overlay = document.getElementById("customModalOverlay");
+    document.getElementById("cModalIcon").innerText = iconText || "❓";
+    document.getElementById("cModalTitle").innerText = titleText || "အတည်ပြုပါ";
+    document.getElementById("cModalMsg").innerText = msg;
+    window._cModalOkCallback = onConfirm;
+    document.getElementById("cModalBtns").innerHTML =
+      '<button class="c-modal-btn cancel" onclick="closeAppModal()">' + (cancelLabel || "မလုပ်တော့ပါ") + '</button>' +
+      '<button class="c-modal-btn confirm" onclick="confirmAppModal()">' + (okLabel || "သေချာပါသည်") + '</button>';
+    overlay.classList.add("open");
+  }
+
+  function closeAppModal() {
+    document.getElementById("customModalOverlay").classList.remove("open");
+    window._cModalOkCallback = null;
+  }
+
+  function confirmAppModal() {
+    var cb = window._cModalOkCallback;
+    closeAppModal();
+    if (typeof cb === "function") cb();
+  }
+
+  function isAppModalOpen() {
+    return document.getElementById("customModalOverlay").classList.contains("open");
+  }
 
   function updateNetworkBadge() {
     var badge = document.getElementById("netStatus");
@@ -963,12 +1076,24 @@
     return document.getElementById("sheetBackdrop").classList.contains("open");
   }
 
+  function isCategorySheetOpen() {
+    return document.getElementById("categorySheet").classList.contains("open");
+  }
+
   function isOverlaySongSheetOpen() {
     return document.getElementById("overlaySongSheet").classList.contains("open");
   }
 
   function isLyricsOpen() {
     return document.getElementById("lyricsCenterBox").classList.contains("show");
+  }
+
+  function resetToHomeAllSongs() {
+    currentCategory = "ALL";
+    document.getElementById("activeCatLabel").innerText = "🌸 သီချင်းအားလုံး (All)";
+    document.getElementById("searchInput").value = "";
+    syncNavToCurrentCat();
+    filterSongs();
   }
 
   function pushBackTrap() {
@@ -985,12 +1110,22 @@
   });
 
   window.addEventListener("popstate", function() {
+    if (isExitingApp) return;
     if (isHandlingBack) return;
     isHandlingBack = true;
 
-    if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
+    if (isAppModalOpen()) {
+      closeAppModal();
+      pushBackTrap();
+    } else if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
+      pushBackTrap();
+    } else if (isCategorySheetOpen()) {
+      closeAllSheets(true);
+      if (currentCategory !== "ALL") {
+        resetToHomeAllSongs();
+      }
       pushBackTrap();
     } else if (isAnySheetOpen()) {
       returnToCategorySheetOnBack = false;
@@ -1000,10 +1135,29 @@
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
       pushBackTrap();
+    } else if (!isLyricsOpen() && currentCategory !== "ALL") {
+      resetToHomeAllSongs();
+      pushBackTrap();
     } else if (isLyricsOpen()) {
       returnToCategorySheetOnBack = false;
       setLyricsBoxVisible(false, true);
       pushBackTrap();
+    } else {
+      pushBackTrap();
+      showAppConfirm(
+        "ခံစားနားဆင် ချစ်တေးသံစဉ် App မှ ထွက်တော့မည်လား?",
+        "App မှ ထွက်ရန်",
+        "💐",
+        "ထွက်မည်",
+        "ဆက်နားဆင်မည်",
+        function() {
+          isExitingApp = true;
+          window.history.go(-2);
+          setTimeout(function() {
+            window.close();
+          }, 150);
+        }
+      );
     }
 
     setTimeout(function() {
@@ -1053,8 +1207,8 @@
       return hasIdInList(favorites, s.id);
     }).length;
 
-    document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီးသီချင်းများ (" + offlineCnt + ")";
-    document.getElementById("navFavLabel").innerText = "ရွေးထားသည့်သီချင်းများ (" + favCnt + ")";
+    document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီး (" + offlineCnt + ")";
+    document.getElementById("navFavLabel").innerText = "ရွေးမှတ် (" + favCnt + ")";
   }
 
   function syncNavToCurrentCat() {
@@ -1177,14 +1331,14 @@
     currentCategory = catKey;
     document.getElementById("activeCatLabel").innerText = displayLabel;
     filterSongs();
-    returnToCategorySheetOnBack = true;
+    returnToCategorySheetOnBack = (catKey !== "ALL");
 
     if (isLyricsOpen()) {
       openOverlaySongSheet(catKey, displayLabel);
       updateBottomNavActive("navBtnAll");
     } else {
       closeAllSheets(true);
-      pushBackTrap();
+      if (catKey !== "ALL") pushBackTrap();
     }
   }
   async function fetchSongs() {
@@ -1325,17 +1479,25 @@
     var keyId = String(song.id);
 
     if (hasIdInList(downloadedIds, song.id)) {
-      if (!confirm('"' + song.title + '" ကို Offline သိမ်းဆည်းမှုမှ ပြန်ဖျက်မလား?')) return;
-      var cache = await caches.open(CACHE_NAME);
-      await cache.delete(song.audio_url);
-      downloadedIds = downloadedIds.filter(function(dId) { return !isSameId(dId, song.id); });
-      localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
-      refreshAllViews();
+      showAppConfirm(
+        '"' + song.title + '" ကို Offline သိမ်းဆည်းမှုမှ ပြန်ဖျက်မလား?',
+        "Offline မှ ဖျက်ရန်",
+        "🗑️",
+        "ဖျက်မည်",
+        "မဖျက်ပါ",
+        async function() {
+          var cache = await caches.open(CACHE_NAME);
+          await cache.delete(song.audio_url);
+          downloadedIds = downloadedIds.filter(function(dId) { return !isSameId(dId, song.id); });
+          localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
+          refreshAllViews();
+        }
+      );
       return;
     }
 
     if (!navigator.onLine) {
-      alert("Download ဆွဲရန် အင်တာနက် ဖွင့်ထားဖို့ လိုအပ်ပါသည်။");
+      showAppAlert("Download ဆွဲရန် အင်တာနက် ဖွင့်ထားဖို့ လိုအပ်ပါသည်။", "အင်တာနက် မရှိပါ", "📡");
       return;
     }
 
@@ -1351,7 +1513,7 @@
       downloadedIds.push(song.id);
       localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
     } catch (err) {
-      alert("Download ဆွဲ၍မရပါ- " + err.message);
+      showAppAlert("Download ဆွဲ၍မရပါ- " + err.message, "အမှားအယွင်း ဖြစ်ပေါ်ပါသည်", "⚠️");
     } finally {
       downloadingSet.delete(keyId);
       refreshAllViews();
@@ -1408,7 +1570,7 @@
         if (cachedResponse) {
           playUrl = URL.createObjectURL(await cachedResponse.blob());
         } else if (!navigator.onLine) {
-          alert("အင်တာနက် မရှိပါ။ ဤသီချင်းကို Offline Download မဆွဲရသေးပါ။");
+          showAppAlert("အင်တာနက် မရှိပါ။ ဤသီချင်းကို Offline Download မဆွဲရသေးပါ။", "Offline အသိပေးချက်", "📡");
           return;
         }
       } catch (e) {}
