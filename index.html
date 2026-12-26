@@ -5,981 +5,744 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ခံစားနားဆင် ချစ်တေးသံစဉ်</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#881337" />
+  <meta name="theme-color" content="#9f1239" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
     :root {
-      --bg-body: #f8f4f6;
-      --bg-shell: #ffffff;
-      --rose-deep: #881337;
-      --rose-main: #e11d48;
-      --rose-soft: #fff1f2;
-      --rose-border: #fecdd3;
-      --text-dark: #1f2937;
-      --text-muted: #6b7280;
+      --bg-page: #fdf2f5;
+      --bg-card: #ffffff;
+      --primary: #be123c;
+      --primary-dark: #881337;
+      --primary-light: #fff1f2;
+      --border-soft: #fecdd3;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
     }
+
     * {
       box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
+      font-family: 'Padauk', 'Pyidaungsu', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       height: 100%;
       overflow: hidden;
-      background-color: var(--bg-body);
-      color: var(--text-dark);
-    }
-    body {
+      background: var(--bg-page);
+      color: var(--text-main);
       display: flex;
       justify-content: center;
     }
+
     .app-shell {
       width: 100%;
       max-width: 480px;
       height: 100dvh;
-      background: var(--bg-shell);
-      box-shadow: 0 10px 35px rgba(136, 19, 55, 0.08);
+      background: var(--bg-card);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
+      box-shadow: 0 0 24px rgba(136, 19, 55, 0.08);
     }
-    .top-section {
+
+    /* Header & Player */
+    .top-zone {
       flex-shrink: 0;
-      padding: 12px 14px 6px;
-      background: var(--bg-shell);
-      width: 100%;
+      padding: 10px 14px 8px;
+      background: #ffffff;
+      border-bottom: 1px solid #f3e8ec;
     }
-    .top-bar {
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .net-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .player-card {
+      background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(190, 18, 60, 0.2);
+    }
+
+    .player-meta-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--rose-deep);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .status-pill {
+
+    .cat-tag {
       font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: var(--rose-soft);
-      color: var(--rose-deep);
-      border: 1px solid var(--rose-border);
-      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 9px;
+      border-radius: 12px;
     }
-    .hero-player {
-      background: linear-gradient(145deg, #881337 0%, #be123c 55%, #b45309 100%);
-      border-radius: 22px;
-      padding: 14px 14px 15px;
+
+    .lyrics-btn {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
-      box-shadow: 0 10px 22px rgba(190, 18, 60, 0.22);
-      margin-bottom: 10px;
-      position: relative;
-      overflow: hidden;
-      width: 100%;
+      padding: 3px 10px;
+      border-radius: 12px;
+      cursor: pointer;
     }
-    .hero-top {
+
+    .lyrics-btn.active {
+      background: #fef08a;
+      color: #881337;
+      border-color: #fef08a;
+      font-weight: 700;
+    }
+
+    .song-display {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
-    .album-art {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+
+    .disc-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 18px;
       flex-shrink: 0;
+      animation: spinSlow 10s linear infinite;
+      animation-play-state: paused;
     }
-    .eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 20px;
+
+    .player-card.playing .disc-circle {
+      animation-play-state: running;
     }
-    .eq-bar {
-      width: 4px;
-      height: 6px;
-      background: #fde68a;
-      border-radius: 2px;
-      transition: height 0.2s;
+
+    @keyframes spinSlow {
+      100% { transform: rotate(360deg); }
     }
-    .playing .eq-bar:nth-child(1) { animation: bounce 0.7s infinite alternate; }
-    .playing .eq-bar:nth-child(2) { animation: bounce 0.5s infinite alternate 0.2s; }
-    .playing .eq-bar:nth-child(3) { animation: bounce 0.8s infinite alternate 0.1s; }
-    .playing .eq-bar:nth-child(4) { animation: bounce 0.6s infinite alternate 0.3s; }
-    @keyframes bounce {
-      0% { height: 5px; }
-      100% { height: 20px; }
-    }
-    .hero-meta {
-      overflow: hidden;
+
+    .song-texts {
       flex: 1;
+      min-width: 0;
     }
-    .hero-badge {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #fde68a;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .hero-title {
-      font-size: 15.5px;
+
+    .now-title {
+      font-size: 15px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 2px;
     }
-    .hero-artist {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.85);
+
+    .now-artist {
+      font-size: 12px;
+      color: #ffe4e6;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .hero-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 12px;
+
+    .seek-area {
+      margin-bottom: 8px;
     }
-    .hero-progress input[type="range"] {
-      flex: 1;
-      accent-color: #fde68a;
+
+    .seek-slider {
+      width: 100%;
       height: 4px;
+      accent-color: #fef08a;
       cursor: pointer;
+      display: block;
     }
-    .hero-controls {
-      position: relative;
+
+    .time-labels {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      width: 100%;
-    }
-    .h-mode-btn {
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(253, 230, 138, 0.22);
-      border: 1px solid rgba(253, 230, 138, 0.5);
-      color: #fde68a;
-      padding: 6px 7px;
-      border-radius: 10px;
+      justify-content: space-between;
       font-size: 10.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      z-index: 2;
+      color: #ffe4e6;
+      margin-top: 3px;
     }
-    .h-main-controls {
+
+    .player-controls {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      justify-content: space-between;
     }
-    .h-btn {
+
+    .p-btn {
       background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: white;
-      padding: 5px 7px;
-      border-radius: 10px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .h-btn:active, .h-mode-btn:active {
-      background: rgba(255, 255, 255, 0.32);
-    }
-    .h-skip {
-      background: none;
       border: none;
-      color: white;
-      font-size: 16px;
+      color: #ffffff;
+      height: 32px;
+      min-width: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      font-size: 12px;
       cursor: pointer;
-      padding: 2px;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .h-play {
-      width: 38px;
-      height: 38px;
+
+    .p-play-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: #ffffff;
-      color: var(--rose-deep);
+      color: var(--primary-dark);
       border: none;
-      font-size: 15px;
-      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Main Content Area */
+    .content-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .filter-strip {
+      padding: 8px 14px;
+      background: #fffafb;
+      border-bottom: 1px solid #f3e8ec;
       flex-shrink: 0;
     }
-    .lyrics-toggle-wrap {
+
+    .cat-bar {
       display: flex;
-      justify-content: center;
-      margin-bottom: 4px;
-    }
-    .lyrics-open-btn {
-      width: 100%;
-      padding: 9px 14px;
-      border-radius: 13px;
-      border: 1.5px solid var(--rose-border);
-      background: var(--rose-soft);
-      color: var(--rose-deep);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.2s;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
     }
-    .lyrics-open-btn.active {
-      background: var(--rose-deep);
-      color: #ffffff;
-      border-color: var(--rose-deep);
+
+    .cat-switch-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      cursor: pointer;
     }
-    .middle-workspace {
-      flex: 1;
+
+    .search-input {
       width: 100%;
-      padding: 6px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 13px;
+      outline: none;
     }
-    .main-song-view {
+
+    .song-list {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 12px 16px;
     }
-    .main-song-view.hidden {
-      display: none;
-    }
-    .active-cat-banner {
+
+    .song-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--rose-soft);
-      border: 1px solid var(--rose-border);
-      padding: 7px 12px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      flex-shrink: 0;
-    }
-    .active-cat-name {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--rose-deep);
-    }
-    .active-cat-change {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--rose-main);
-      background: #ffffff;
-      border: 1px solid var(--rose-border);
-      padding: 3px 9px;
-      border-radius: 8px;
+      padding: 10px 8px;
+      border-bottom: 1px solid #f9eef1;
       cursor: pointer;
+      gap: 8px;
+      border-radius: 10px;
     }
-    .search-wrap {
-      margin-bottom: 8px;
-      flex-shrink: 0;
+
+    .song-row.active {
+      background: var(--primary-light);
     }
-    .search-input {
-      width: 100%;
-      padding: 9px 14px;
-      border-radius: 13px;
-      border: 1.5px solid var(--rose-border);
-      background: #ffffff;
-      font-size: 13px;
-      color: var(--text-dark);
-      outline: none;
-    }
-    .search-input:focus {
-      border-color: var(--rose-main);
-    }
-    .main-list-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding-bottom: 12px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .lyrics-center-box {
-      display: none;
-      flex: 1;
-      width: 100%;
-      background: linear-gradient(180deg, #fff1f2 0%, #fffbeb 100%);
-      border: 1.5px solid var(--rose-border);
-      border-radius: 20px;
-      padding: 12px 10px;
-      box-shadow: 0 4px 14px rgba(136, 19, 55, 0.06);
-      text-align: center;
-      overflow: hidden;
-    }
-    .lyrics-center-box.show {
+
+    .row-left {
       display: flex;
-      flex-direction: column;
-    }
-    .lyrics-scroll-area {
-      flex: 1;
-      height: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 6px 4px 20px;
-      scroll-behavior: smooth;
-      position: relative;
-      display: flex;
-      flex-direction: column;
       align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
     }
-    .lyric-line {
-      width: 92%;
-      height: auto;
-      margin: 5px auto;
-      padding: 6px 12px 9px;
-      border-radius: 15px;
-      border: 1.5px solid transparent;
-      font-size: 15px;
+
+    .row-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fce7f3;
+      color: var(--primary-dark);
+      font-size: 11.5px;
       font-weight: 700;
-      line-height: 2.05;
-      word-wrap: break-word;
-      color: #374151;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-      --prog: 0%;
-    }
-    .lyric-line.sung {
-      display: none;
-    }
-    .lyric-line.active {
-      display: block;
-      width: 92%;
-      height: auto;
-      background-color: #ffffff;
-      border-color: var(--rose-main);
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14);
-      padding: 10px 14px 13px;
-      margin: 4px auto 8px;
-    }
-    .lyric-line.active.line-sweep {
-      background-image: linear-gradient(90deg, #be123c 0%, #e11d48 var(--prog), #374151 var(--prog), #374151 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-    .k-word {
-      display: inline-block;
-      padding-top: 2px;
-      padding-bottom: 5px;
-      color: #374151;
-      --wprog: 0%;
-    }
-    .k-word.done {
-      color: #be123c;
-    }
-    .k-word.current {
-      background-image: linear-gradient(90deg, #be123c 0%, #e11d48 var(--wprog), #374151 var(--wprog), #374151 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-    .bottom-nav-bar {
-      flex-shrink: 0;
-      width: 100%;
-      background: #ffffff;
-      border-top: 1.5px solid var(--rose-border);
-      padding: 7px 8px 9px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      box-shadow: 0 -4px 16px rgba(136, 19, 55, 0.06);
-      z-index: 20;
-    }
-    .nav-tab-btn {
-      width: 100%;
-      padding: 6px 2px;
-      border-radius: 13px;
-      border: 1px solid var(--rose-border);
-      background: var(--rose-soft);
-      color: var(--rose-deep);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: 0.2s;
-      overflow: hidden;
+      flex-shrink: 0;
     }
-    .nav-tab-icon {
-      font-size: 15px;
-      line-height: 1.1;
+
+    .song-row.active .row-num {
+      background: var(--primary);
+      color: #ffffff;
     }
-    .nav-tab-text {
-      font-size: 10px;
-      font-weight: 800;
+
+    .row-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
     }
-    .nav-tab-btn.active {
-      background: var(--rose-deep);
-      color: #ffffff;
-      border-color: var(--rose-deep);
-      box-shadow: 0 3px 10px rgba(136, 19, 55, 0.25);
+
+    .row-sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .sheet-backdrop {
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #f3e8ec;
+      background: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-action-btn.saved {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    /* Lyrics View */
+    .lyrics-box {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background: #fffafb;
+    }
+
+    .lyrics-box.show {
+      display: flex;
+    }
+
+    .lyrics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--primary-light);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .lyrics-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 120px;
+      text-align: center;
+    }
+
+    .lyric-line {
+      font-size: 15px;
+      color: #4b5563;
+      line-height: 1.9;
+      padding: 4px 8px;
+      margin: 2px 0;
+      border-radius: 8px;
+    }
+
+    .lyric-line.sung {
+      color: #9ca3af;
+    }
+
+    .lyric-line.active {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ffe4e6;
+    }
+
+    .k-word.done { color: var(--primary); }
+    .k-word.current { color: #d97706; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #ffffff;
+      border-top: 1px solid #f3e8ec;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 0;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-tab span:first-child { font-size: 16px; }
+    .nav-tab span:last-child { font-size: 11px; }
+
+    /* Sheets & Modals */
+    .backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(17, 24, 39, 0.45);
-      backdrop-filter: blur(2px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 40;
+      background: rgba(0, 0, 0, 0.42);
+      display: none;
+      z-index: 30;
     }
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .popup-sheet {
+    .backdrop.open { display: block; }
+
+    .bottom-sheet {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      max-height: 80dvh;
+      max-height: 75dvh;
       background: #ffffff;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      box-shadow: 0 -10px 35px rgba(136, 19, 55, 0.2);
-      transform: translateY(100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 50;
-      display: flex;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      display: none;
       flex-direction: column;
+      z-index: 35;
       overflow: hidden;
     }
-    .popup-sheet.open {
-      transform: translateY(0);
-    }
-    .sheet-header {
-      padding: 14px 16px 10px;
-      border-bottom: 1px solid #f3f4f6;
+    .bottom-sheet.open { display: flex; }
+
+    .sheet-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-shrink: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f3e8ec;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary-dark);
     }
-    .sheet-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--rose-deep);
-    }
-    .sheet-close-btn {
-      background: var(--rose-soft);
-      border: 1px solid var(--rose-border);
-      color: var(--rose-deep);
-      padding: 5px 12px;
-      border-radius: 12px;
+
+    .sheet-close {
+      background: var(--primary-light);
+      border: none;
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 8px;
       font-size: 12px;
-      font-weight: 800;
       cursor: pointer;
     }
-    .sheet-search-box {
-      padding: 10px 16px 4px;
-      flex-shrink: 0;
-    }
-    .sheet-body-scroll {
+
+    .sheet-content {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 16px 28px;
-      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 24px;
     }
-    .cat-option-btn {
+
+    .cat-choice {
       width: 100%;
-      padding: 13px 14px;
-      border-radius: 15px;
-      border: 1.5px solid var(--rose-border);
-      background: #ffffff;
-      color: var(--text-dark);
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 9px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .cat-option-btn.selected {
-      background: var(--rose-soft);
-      border-color: var(--rose-main);
-      color: var(--rose-deep);
-    }
-    .cat-option-badge {
-      background: var(--rose-soft);
-      color: var(--rose-deep);
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 12px;
-    }
-    .cat-option-btn.selected .cat-option-badge {
-      background: var(--rose-main);
-      color: #ffffff;
-    }
-    .creator-card {
-      background: linear-gradient(180deg, #fff1f2 0%, #fffbeb 100%);
-      border: 1.5px solid var(--rose-border);
-      border-radius: 20px;
-      padding: 20px 16px;
-      text-align: center;
-    }
-        .creator-avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      background: var(--rose-deep);
-      color: #fde68a;
-      font-size: 32px;
-      display: flex;
       align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-      border: 3px solid #ffffff;
-      box-shadow: 0 6px 16px rgba(136, 19, 55, 0.22);
-      overflow: hidden;
-    }
-    .creator-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      display: block;
-    }
-    .creator-heading {
-      font-size: 16.5px;
-      font-weight: 800;
-      color: var(--rose-deep);
-      margin-bottom: 6px;
-    }
-    .creator-info-box {
-      background: #ffffff;
-      border: 1px solid var(--rose-border);
-      border-radius: 15px;
-      padding: 12px 14px;
-      margin: 10px 0 12px;
-      text-align: center;
-    }
-    .creator-title-name {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--rose-main);
-      margin-bottom: 6px;
-    }
-    .creator-degree {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--rose-deep);
-      line-height: 1.65;
-      margin-bottom: 4px;
-    }
-    .creator-address {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #4b5563;
-      line-height: 1.6;
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--rose-border);
-    }
-    .creator-desc {
-      font-size: 13px;
-      line-height: 1.75;
-      color: var(--text-dark);
-      margin-bottom: 12px;
-    }
-    .creator-tag {
-      display: inline-block;
-      background: #ffffff;
-      border: 1px solid var(--rose-border);
-      color: var(--rose-deep);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 20px;
-    }
-    .creator-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .creator-link-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1.5px solid var(--rose-border);
-      color: var(--rose-deep);
-      font-size: 13.5px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 2px 8px rgba(136, 19, 55, 0.06);
-      transition: 0.15s;
-    }
-    .creator-link-btn:active {
-      background: var(--rose-soft);
-      transform: scale(0.98);
-    }
-    .song-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 15px;
-      border: 1px solid #f3f4f6;
-      background: #ffffff;
+      padding: 11px 14px;
       margin-bottom: 8px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .song-item.active {
-      background: var(--rose-soft);
-      border-color: var(--rose-border);
-    }
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      overflow: hidden;
-      flex: 1;
-    }
-    .track-num {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--rose-soft);
-      color: var(--rose-main);
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .song-item.active .track-num {
-      background: var(--rose-main);
-      color: #ffffff;
-    }
-    .item-info {
-      overflow: hidden;
-      padding-right: 6px;
-    }
-    .item-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 2px;
-    }
-    .item-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .item-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .mini-btn {
-      width: 31px;
-      height: 31px;
-      border-radius: 10px;
-      border: 1px solid var(--rose-border);
+      border-radius: 12px;
+      border: 1px solid #f3e8ec;
       background: #ffffff;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 13.5px;
       cursor: pointer;
     }
-    .mini-btn.saved {
-      background: #dcfce7;
-      border-color: #86efac;
+
+    .cat-choice.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
     }
-    .empty-state {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 36px 15px;
-      font-size: 13.5px;
-    }
-    .custom-modal-overlay {
+
+    /* Custom Alert / Confirm Dialog */
+    .dialog-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 100;
+      z-index: 99;
     }
-    .custom-modal-overlay.open {
-      display: flex;
-    }
-    .custom-modal-box {
+    .dialog-overlay.open { display: flex; }
+
+    .dialog-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 320px;
       background: #ffffff;
-      border-radius: 22px;
-      padding: 22px 18px 18px;
-      box-shadow: 0 15px 35px rgba(136, 19, 55, 0.25);
-      border: 1.5px solid var(--rose-border);
+      border-radius: 18px;
+      padding: 20px 16px 16px;
       text-align: center;
-      animation: popIn 0.2s ease-out;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
     }
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .custom-modal-icon {
-      font-size: 30px;
-      margin-bottom: 8px;
-    }
-    .custom-modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--rose-deep);
-      margin-bottom: 6px;
-    }
-    .custom-modal-msg {
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: #374151;
-      margin-bottom: 18px;
-    }
-    .custom-modal-btns {
+
+    .dialog-icon { font-size: 28px; margin-bottom: 6px; }
+    .dialog-title { font-size: 15.5px; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+    .dialog-msg { font-size: 13.5px; color: #374151; line-height: 1.6; margin-bottom: 16px; }
+
+    .dialog-actions {
       display: flex;
       gap: 10px;
-      justify-content: center;
     }
-    .c-modal-btn {
+
+    .d-btn {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 13px;
-      font-size: 13.5px;
-      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      border: 1.5px solid var(--rose-border);
+      border: 1px solid var(--border-soft);
     }
-    .c-modal-btn.cancel {
-      background: var(--rose-soft);
-      color: var(--rose-deep);
+
+    .d-btn.no { background: var(--primary-light); color: var(--primary-dark); }
+    .d-btn.yes { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .creator-wrap {
+      text-align: center;
+      padding: 8px 6px;
     }
-    .c-modal-btn.confirm {
-      background: var(--rose-main);
-      color: #ffffff;
-      border-color: var(--rose-main);
+    .creator-img {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border-soft);
+      margin: 0 auto 10px;
+      display: block;
+    }
+    .creator-name { font-size: 15.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .creator-sub { font-size: 12.5px; color: #374151; line-height: 1.6; margin-bottom: 10px; }
+    .creator-btn {
+      display: block;
+      padding: 9px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 36px 14px;
+      color: var(--text-sub);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
 <div class="app-shell">
-  <div class="top-section">
-    <div class="top-bar">
-      <div class="brand-title">💐 ခံစားနားဆင် ချစ်တေးသံစဉ်</div>
-      <div class="status-pill" id="netStatus">🟢 Online</div>
+  <div class="top-zone">
+    <div class="header-row">
+      <div class="app-title">💍 ခံစားနားဆင် ချစ်တေးသံစဉ်</div>
+      <div class="net-status" id="netStatus">🟢 Online</div>
     </div>
 
-    <div class="hero-player" id="heroPlayer">
-      <div class="hero-top">
-        <div class="album-art">
-          <div class="eq-bars">
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
-          </div>
-        </div>
-        <div class="hero-meta">
-          <div class="hero-badge" id="heroCategory">WEDDING & LOVE PLAYLIST</div>
-          <div class="hero-title" id="npTitle">သီချင်းတစ်ပုဒ် ရွေးချယ်နားဆင်ပါ</div>
-          <div class="hero-artist" id="npArtist">အောက်ပါစာရင်းမှ နှစ်သက်ရာသီချင်းကို နှိပ်ပါ</div>
+    <div class="player-card" id="heroPlayer">
+      <div class="player-meta-top">
+        <span class="cat-tag" id="heroCategory">မင်္ဂလာတေးသံသာ</span>
+        <button class="lyrics-btn" id="lyricsToggleBtn" onclick="toggleLyricsBox()">📝 သီချင်းစာသား ကြည့်ရန်</button>
+      </div>
+
+      <div class="song-display">
+        <div class="disc-circle">🎵</div>
+        <div class="song-texts">
+          <div class="now-title" id="npTitle">သီချင်းတစ်ပုဒ် ရွေးချယ်ပါ</div>
+          <div class="now-artist" id="npArtist">အဆိုတော် • မင်္ဂလာစုံတွဲ & အချစ်တေးများ</div>
         </div>
       </div>
 
-      <div class="hero-progress">
-        <span id="currentTime">0:00</span>
-        <input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekAudio()" />
-        <span id="durationTime">0:00</span>
-      </div>
-
-      <div class="hero-controls">
-        <button class="h-mode-btn" id="playModeBtn" onclick="cyclePlayMode()">🔁 All</button>
-        <div class="h-main-controls">
-          <button class="h-btn" onclick="skipSeconds(-10)">-10s</button>
-          <button class="h-skip" onclick="prevSong()">⏮</button>
-          <button class="h-play" id="playPauseBtn" onclick="togglePlay()">▶</button>
-          <button class="h-skip" onclick="nextSong()">⏭</button>
-          <button class="h-btn" onclick="skipSeconds(10)">+10s</button>
+      <div class="seek-area">
+        <input type="range" class="seek-slider" id="seekBar" value="0" min="0" max="100" oninput="seekAudio()" />
+        <div class="time-labels">
+          <span id="currentTime">0:00</span>
+          <span id="durationTime">0:00</span>
         </div>
       </div>
-    </div>
 
-    <div class="lyrics-toggle-wrap">
-      <button class="lyrics-open-btn" id="lyricsToggleBtn" onclick="toggleLyricsBox()">📝 သီချင်းစာသား ကြည့်ရန်</button>
-    </div>
-  </div>
-
-  <div class="middle-workspace">
-    <div class="main-song-view" id="mainSongView">
-      <div class="active-cat-banner">
-        <span class="active-cat-name" id="activeCatLabel">🌸 သီချင်းအားလုံး (All)</span>
-        <button class="active-cat-change" onclick="openCategorySheet()">အမျိုးအစား ရွေးရန် ▾</button>
-      </div>
-      <div class="search-wrap">
-        <input type="text" id="searchInput" class="search-input" placeholder="🔍 သီချင်းအမည် (သို့) အဆိုတော် ရှာဖွေရန်..." oninput="filterSongs()" />
-      </div>
-      <div class="main-list-scroll" id="songList">
-        <div class="empty-state">သီချင်းများ ဖတ်နေပါသည်... ခဏစောင့်ပါ</div>
-      </div>
-    </div>
-
-    <div class="lyrics-center-box" id="lyricsCenterBox">
-      <div class="lyrics-scroll-area" id="lyricsPanel">
-        <p style="color:#374151;font-size:14px;font-weight:600;margin:auto;">သီချင်းတစ်ပုဒ် ဖွင့်လိုက်ပါက ကာရာအိုကေ စာသားများ ဤနေရာတွင် ပေါ်လာပါမည်။</p>
+      <div class="player-controls">
+        <button class="p-btn" id="playModeBtn" onclick="cyclePlayMode()">🔁 All</button>
+        <button class="p-btn" onclick="skipSeconds(-10)">-10s</button>
+        <button class="p-btn" onclick="prevSong()">⏮</button>
+        <button class="p-play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+        <button class="p-btn" onclick="nextSong()">⏭</button>
+        <button class="p-btn" onclick="skipSeconds(10)">+10s</button>
       </div>
     </div>
   </div>
 
-  <div class="bottom-nav-bar">
-    <button class="nav-tab-btn active" id="navBtnAll" onclick="handleNavAll()">
-      <span class="nav-tab-icon">🌸</span>
-      <span class="nav-tab-text">ရွေးချယ်စရာများ</span>
+  <div class="content-area">
+    <div class="lyrics-box" id="lyricsCenterBox">
+      <div class="lyrics-header">
+        <span>🎤 သီချင်းစာသား</span>
+        <button class="sheet-close" onclick="setLyricsBoxVisible(false)">ပိတ်မည် ✕</button>
+      </div>
+      <div class="lyrics-scroll" id="lyricsPanel">
+        <p style="color:#6b7280;font-size:13.5px;">သီချင်းတစ်ပုဒ် ဖွင့်လိုက်ပါက စာသားများ ဤနေရာတွင် ပေါ်လာပါမည်။</p>
+      </div>
+    </div>
+
+    <div id="mainSongView" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+      <div class="filter-strip">
+        <div class="cat-bar">
+          <span id="activeCatLabel">🌸 သီချင်းအားလုံး (All)</span>
+          <button class="cat-switch-btn" onclick="openCategorySheet()">အမျိုးအစား ပြောင်းရန် ▾</button>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 သီချင်းအမည် သို့မဟုတ် အဆိုတော် ရှာရန်..." oninput="filterSongs()" />
+      </div>
+
+      <div class="song-list" id="songList">
+        <div class="empty-msg">သီချင်းစာရင်းများ ရယူနေပါသည်...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-tab active" id="navBtnAll" onclick="handleNavAll()">
+      <span>🎶</span>
+      <span>အားလုံး</span>
     </button>
-    <button class="nav-tab-btn" id="navBtnOffline" onclick="handleNavOffline()">
-      <span class="nav-tab-icon">📥</span>
-      <span class="nav-tab-text" id="navOfflineLabel">ဒေါင်းပြီးသီချင်းများ</span>
+    <button class="nav-tab" id="navBtnOffline" onclick="handleNavOffline()">
+      <span>📥</span>
+      <span id="navOfflineLabel">ဒေါင်းပြီး (0)</span>
     </button>
-    <button class="nav-tab-btn" id="navBtnFav" onclick="handleNavFav()">
-      <span class="nav-tab-icon">❤️</span>
-      <span class="nav-tab-text" id="navFavLabel">ရွေးထားသည့်သီချင်းများ</span>
+    <button class="nav-tab" id="navBtnFav" onclick="handleNavFav()">
+      <span>❤️</span>
+      <span id="navFavLabel">ရွေးမှတ် (0)</span>
     </button>
-    <button class="nav-tab-btn" id="navBtnCreator" onclick="openCreatorSheet()">
-      <span class="nav-tab-icon">ℹ️</span>
-      <span class="nav-tab-text">ဖန်တီးသူ</span>
+    <button class="nav-tab" id="navBtnCreator" onclick="openCreatorSheet()">
+      <span>ℹ️</span>
+      <span>ဖန်တီးသူ</span>
     </button>
   </div>
 
-  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeAllSheets()"></div>
+  <div class="backdrop" id="sheetBackdrop" onclick="closeAllSheets()"></div>
 
-  <div class="popup-sheet" id="categorySheet">
-    <div class="sheet-header">
-      <div class="sheet-title">🎶 သီချင်းအမျိုးအစား ရွေးချယ်ပါ</div>
-      <button class="sheet-close-btn" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
+  <div class="bottom-sheet" id="categorySheet">
+    <div class="sheet-top">
+      <span>📂 သီချင်းအမျိုးအစား ရွေးချယ်ရန်</span>
+      <button class="sheet-close" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
     </div>
-    <div class="sheet-body-scroll" id="categoryOptionsList"></div>
+    <div class="sheet-content" id="categoryOptionsList"></div>
   </div>
 
-  <div class="popup-sheet" id="overlaySongSheet">
-    <div class="sheet-header">
-      <div class="sheet-title" id="overlaySheetTitle">📥 ဒေါင်းထားသော သီချင်းများ</div>
-      <button class="sheet-close-btn" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
+  <div class="bottom-sheet" id="overlaySongSheet">
+    <div class="sheet-top">
+      <span id="overlaySheetTitle">သီချင်းစာရင်း</span>
+      <button class="sheet-close" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
     </div>
-    <div class="sheet-search-box">
-      <input type="text" id="overlaySearchInput" class="search-input" placeholder="🔍 သီချင်းအမည် (သို့) အဆိုတော် ရှာဖွေရန်..." oninput="renderOverlaySongList()" />
+    <div style="padding:8px 14px 4px;">
+      <input type="text" class="search-input" id="overlaySearchInput" placeholder="🔍 ဤစာရင်းထဲတွင် ရှာရန်..." oninput="renderOverlaySongList()" />
     </div>
-    <div class="sheet-body-scroll" id="overlaySongList"></div>
+    <div class="sheet-content" id="overlaySongList"></div>
   </div>
 
-  <div class="popup-sheet" id="creatorSheet">
-    <div class="sheet-header">
-      <div class="sheet-title">ℹ️ ဖန်တီးသူအကြောင်း</div>
-      <button class="sheet-close-btn" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
+  <div class="bottom-sheet" id="creatorSheet">
+    <div class="sheet-top">
+      <span>ℹ️ ဖန်တီးသူအကြောင်း</span>
+      <button class="sheet-close" onclick="closeAllSheets()">ပိတ်မည် ✕</button>
     </div>
-    <div class="sheet-body-scroll">
-      <div class="creator-card">
-        <div class="creator-avatar">
-          <img id="creatorPhoto" src="./creator.jpg" alt="ဖန်တီးသူ" data-try="0" onerror="tryNextCreatorImg(this)" />
+    <div class="sheet-content">
+      <div class="creator-wrap">
+        <img class="creator-img" src="./creator.jpg" alt="ဖန်တီးသူ" onerror="this.style.display='none'" />
+        <div class="creator-name">အရှင်အဂ္ဂဓမ္မ</div>
+        <div class="creator-sub">
+          သာသနဓဇဓမ္မာစရိယ၊ သာသနတက္ကသီလမဟာဓမ္မာစရိယ<br />
+          B.A(Hons), M.A(Buddhism)<br />
+          တောင်တန်းသာသနာပြု(ဗဟို)ကျောင်းတိုက်၊ တာချီလိတ်မြို့။
         </div>
-        <div class="creator-heading">ခံစားနားဆင် ချစ်တေးသံစဉ်</div>
-
-        <div class="creator-info-box">
-          <div class="creator-title-name">အရှင်အဂ္ဂဓမ္မ</div>
-          <div class="creator-degree">သာသနဓဇဓမ္မာစရိယ</div>
-          <div class="creator-degree">သာသနတက္ကသီလမဟာဓမ္မာစရိယ</div>
-          <div class="creator-degree">B.A(Hons), M.A(Buddhism)</div>
-          <div class="creator-address">
-            တောင်တန်းသာသနာပြု(ဗဟို)ကျောင်းတိုက်<br />
-            ရှမ်းအရှေ့၊ တာချီလိတ်မြို့။
-          </div>
-        </div>
-
-        <div class="creator-desc">
-          မင်္ဂလာအခမ်းအနားများနှင့် ချစ်သူစုံတွဲများအတွက် အမှတ်တရ မင်္ဂလာတေးသီချင်းများ၊ အချစ်သီချင်းများကို ကာရာအိုကေ စာသားများနှင့်တကွ အွန်လိုင်းရော အော့ဖ်လိုင်းပါ လွယ်ကူစွာ နားဆင်သီဆိုနိုင်ရန် ရည်ရွယ်ဖန်တီးထားပါသည်။
-        </div>
-
-        <div class="creator-links">
-          <a href="tel:09259017401" class="creator-link-btn">
-            <span>📞</span>
-            <span>09-259017401</span>
-          </a>
-          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="creator-link-btn">
-            <span>📘</span>
-            <span>Facebook Page သို့ ဆက်သွယ်ရန်</span>
-          </a>
-        </div>
-
-        <div class="creator-tag">Created with ❤️ for Wedding & Love</div>
+        <a href="tel:09123456789" class="creator-btn">📞 09-123456789</a>
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="creator-btn">📘 Facebook Page သို့ ဆက်သွယ်ရန်</a>
       </div>
     </div>
   </div>
 </div>
-  <div class="custom-modal-overlay" id="customModalOverlay">
-    <div class="custom-modal-box">
-      <div class="custom-modal-icon" id="cModalIcon">💐</div>
-      <div class="custom-modal-title" id="cModalTitle">အသိပေးချက်</div>
-      <div class="custom-modal-msg" id="cModalMsg"></div>
-      <div class="custom-modal-btns" id="cModalBtns"></div>
-    </div>
+
+<div class="dialog-overlay" id="customModalOverlay">
+  <div class="dialog-card">
+    <div class="dialog-icon" id="cModalIcon">💐</div>
+    <div class="dialog-title" id="cModalTitle">အသိပေးချက်</div>
+    <div class="dialog-msg" id="cModalMsg"></div>
+    <div class="dialog-actions" id="cModalBtns"></div>
   </div>
+</div>
+
 <audio id="audioPlayer" preload="metadata"></audio>
 
 <script>
@@ -987,34 +750,37 @@
   var SONGS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/wedding_songs";
   var CATS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/song_categories";
   var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
-  var CACHE_NAME = "wedding-songs-offline-v4";
+  var CACHE_NAME = "wedding-offline-audio-v1";
 
   var DEFAULT_CATEGORIES = [
-    "မင်္ဂလာစုံတွဲတေးသီချင်းများ",
-    "အမျိုးသားဆို အချစ်သီချင်းများ",
-    "အမျိုးသမီးဆို အချစ်သီချင်းများ"
+    "မင်္ဂလာစုံတွဲတေးများ",
+    "အချစ်သီချင်းများ",
+    "သတို့သား သတို့သမီး ဝင်တေး",
+    "မင်္ဂလာဧည့်ခံတေး"
   ];
 
   var CATEGORY_ICONS = {
-    "မင်္ဂလာစုံတွဲတေးသီချင်းများ": "💍",
-    "အမျိုးသားဆို အချစ်သီချင်းများ": "🤵",
-    "အမျိုးသမီးဆို အချစ်သီချင်းများ": "👰"
+    "မင်္ဂလာစုံတွဲတေးများ": "💑",
+    "အချစ်သီချင်းများ": "💕",
+    "သတို့သား သတို့သမီး ဝင်တေး": "👰",
+    "မင်္ဂလာဧည့်ခံတေး": "🥂"
   };
 
   var allSongs = JSON.parse(localStorage.getItem("wedding_cached_songs") || "[]");
   var dbCategories = JSON.parse(localStorage.getItem("wedding_cached_cats") || "[]");
-  var downloadedIds = JSON.parse(localStorage.getItem("wedding_downloaded_ids") || "[]");
   var favorites = JSON.parse(localStorage.getItem("wedding_favs") || "[]");
+  var downloadedIds = JSON.parse(localStorage.getItem("wedding_downloaded_ids") || "[]");
 
   var filteredSongs = [];
   var currentCategory = "ALL";
   var overlayCategory = "OFFLINE";
   var currentSongIndex = -1;
   var parsedLyrics = [];
-  var lastActiveIdx = -1;
-  var downloadingSet = new Set();
   var playMode = "ALL";
+  var lastActiveIdx = -1;
   var karaokeRaf = null;
+  var downloadingSet = new Set();
+
   var isHandlingBack = false;
   var returnToCategorySheetOnBack = false;
   var isExitingApp = false;
@@ -1024,25 +790,34 @@
   var heroPlayer = document.getElementById("heroPlayer");
   var seekBar = document.getElementById("seekBar");
 
+  function isSameId(a, b) {
+    if (a === null || a === undefined || b === null || b === undefined) return false;
+    return String(a) === String(b);
+  }
+
+  function hasIdInList(list, id) {
+    return list.some(function(item) { return isSameId(item, id); });
+  }
+
   function showAppAlert(msg, titleText, iconText) {
     var overlay = document.getElementById("customModalOverlay");
     document.getElementById("cModalIcon").innerText = iconText || "💐";
     document.getElementById("cModalTitle").innerText = titleText || "အသိပေးချက်";
     document.getElementById("cModalMsg").innerText = msg;
     document.getElementById("cModalBtns").innerHTML =
-      '<button class="c-modal-btn confirm" onclick="closeAppModal()">အိုကေ (OK)</button>';
+      '<button class="d-btn yes" onclick="closeAppModal()">အိုကေ (OK)</button>';
     overlay.classList.add("open");
   }
 
   function showAppConfirm(msg, titleText, iconText, okLabel, cancelLabel, onConfirm) {
     var overlay = document.getElementById("customModalOverlay");
-    document.getElementById("cModalIcon").innerText = iconText || "❓";
+    document.getElementById("cModalIcon").innerText = iconText || "💐";
     document.getElementById("cModalTitle").innerText = titleText || "အတည်ပြုပါ";
     document.getElementById("cModalMsg").innerText = msg;
     window._cModalOkCallback = onConfirm;
     document.getElementById("cModalBtns").innerHTML =
-      '<button class="c-modal-btn cancel" onclick="closeAppModal()">' + (cancelLabel || "မလုပ်တော့ပါ") + '</button>' +
-      '<button class="c-modal-btn confirm" onclick="confirmAppModal()">' + (okLabel || "သေချာပါသည်") + '</button>';
+      '<button class="d-btn no" onclick="closeAppModal()">' + (cancelLabel || "မလုပ်တော့ပါ") + '</button>' +
+      '<button class="d-btn yes" onclick="confirmAppModal()">' + (okLabel || "သေချာပါသည်") + '</button>';
     overlay.classList.add("open");
   }
 
@@ -1061,32 +836,26 @@
     return document.getElementById("customModalOverlay").classList.contains("open");
   }
 
-  function updateNetworkBadge() {
-    var badge = document.getElementById("netStatus");
-    badge.innerText = navigator.onLine ? "🟢 Online" : "🔴 Offline";
-  }
-  window.addEventListener("online", function() {
-    updateNetworkBadge();
-    fetchSongs();
-  });
-  window.addEventListener("offline", updateNetworkBadge);
-  updateNetworkBadge();
-
-  function isAnySheetOpen() {
-    return document.getElementById("sheetBackdrop").classList.contains("open");
+  /* Android Back Button Trap (Multi-layer buffer) */
+  function fillHistoryBuffer() {
+    try {
+      window.history.replaceState({ page: "base" }, "");
+      window.history.pushState({ page: "guard1" }, "");
+      window.history.pushState({ page: "guard2" }, "");
+      window.history.pushState({ page: "guard3" }, "");
+    } catch (e) {}
   }
 
-  function isCategorySheetOpen() {
-    return document.getElementById("categorySheet").classList.contains("open");
-  }
-
-  function isOverlaySongSheetOpen() {
-    return document.getElementById("overlaySongSheet").classList.contains("open");
-  }
-
-  function isLyricsOpen() {
-    return document.getElementById("lyricsCenterBox").classList.contains("show");
-  }
+  fillHistoryBuffer();
+  window.addEventListener("load", fillHistoryBuffer);
+  document.addEventListener("pointerdown", function() {
+    try {
+      if (!window.history.state || window.history.state.page === "base") {
+        window.history.pushState({ page: "guard1" }, "");
+        window.history.pushState({ page: "guard2" }, "");
+      }
+    } catch (e) {}
+  }, { passive: true });
 
   function resetToHomeAllSongs() {
     currentCategory = "ALL";
@@ -1096,54 +865,40 @@
     filterSongs();
   }
 
-  function pushBackTrap() {
-    try {
-      window.history.pushState({ appStep: true }, "");
-    } catch (e) {}
-  }
-
-  window.addEventListener("load", function() {
-    try {
-      window.history.replaceState({ appBase: true }, "");
-      pushBackTrap();
-    } catch (e) {}
-  });
-
   window.addEventListener("popstate", function() {
     if (isExitingApp) return;
     if (isHandlingBack) return;
     isHandlingBack = true;
 
+    try {
+      window.history.pushState({ page: "guard_refill" }, "");
+    } catch (e) {}
+
+    var sheetOpen = document.getElementById("sheetBackdrop").classList.contains("open");
+    var catSheetOpen = document.getElementById("categorySheet").classList.contains("open");
+    var overlaySheetOpen = document.getElementById("overlaySongSheet").classList.contains("open");
+    var lyricsOpen = document.getElementById("lyricsCenterBox").classList.contains("show");
+
     if (isAppModalOpen()) {
       closeAppModal();
-      pushBackTrap();
-    } else if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
+    } else if (overlaySheetOpen && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
-      openCategorySheet(true);
-      pushBackTrap();
-    } else if (isCategorySheetOpen()) {
-      closeAllSheets(true);
-      if (currentCategory !== "ALL") {
-        resetToHomeAllSongs();
-      }
-      pushBackTrap();
-    } else if (isAnySheetOpen()) {
+      openCategorySheet();
+    } else if (catSheetOpen) {
+      closeAllSheets();
+      if (currentCategory !== "ALL") resetToHomeAllSongs();
+    } else if (sheetOpen) {
       returnToCategorySheetOnBack = false;
-      closeAllSheets(true);
-      pushBackTrap();
-    } else if (!isLyricsOpen() && returnToCategorySheetOnBack) {
+      closeAllSheets();
+    } else if (!lyricsOpen && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
-      openCategorySheet(true);
-      pushBackTrap();
-    } else if (!isLyricsOpen() && currentCategory !== "ALL") {
+      openCategorySheet();
+    } else if (!lyricsOpen && currentCategory !== "ALL") {
       resetToHomeAllSongs();
-      pushBackTrap();
-    } else if (isLyricsOpen()) {
+    } else if (lyricsOpen) {
       returnToCategorySheetOnBack = false;
-      setLyricsBoxVisible(false, true);
-      pushBackTrap();
+      setLyricsBoxVisible(false);
     } else {
-      pushBackTrap();
       showAppConfirm(
         "ခံစားနားဆင် ချစ်တေးသံစဉ် App မှ ထွက်တော့မည်လား?",
         "App မှ ထွက်ရန်",
@@ -1152,61 +907,52 @@
         "ဆက်နားဆင်မည်",
         function() {
           isExitingApp = true;
-          window.history.go(-2);
-          setTimeout(function() {
-            window.close();
-          }, 150);
+          window.history.go(-10);
+          setTimeout(function() { window.close(); }, 150);
         }
       );
     }
 
     setTimeout(function() {
       isHandlingBack = false;
-    }, 60);
+    }, 80);
   });
 
-  function setLyricsBoxVisible(show, fromBack) {
+  function updateNetworkBadge() {
+    document.getElementById("netStatus").innerText = navigator.onLine ? "🟢 Online" : "🔴 Offline";
+  }
+  window.addEventListener("online", function() { updateNetworkBadge(); fetchSongs(); });
+  window.addEventListener("offline", updateNetworkBadge);
+  updateNetworkBadge();
+
+  function setLyricsBoxVisible(show) {
     var box = document.getElementById("lyricsCenterBox");
     var songView = document.getElementById("mainSongView");
     var btn = document.getElementById("lyricsToggleBtn");
-
     if (show) {
-      if (!isLyricsOpen() && !fromBack) {
-        pushBackTrap();
-      }
       box.classList.add("show");
-      songView.classList.add("hidden");
+      songView.style.display = "none";
       btn.classList.add("active");
       btn.innerText = "🔼 သီချင်းစာသား ပိတ်ရန်";
     } else {
       box.classList.remove("show");
-      songView.classList.remove("hidden");
+      songView.style.display = "flex";
       btn.classList.remove("active");
       btn.innerText = "📝 သီချင်းစာသား ကြည့်ရန်";
     }
   }
 
   function toggleLyricsBox() {
-    setLyricsBoxVisible(!isLyricsOpen(), false);
+    setLyricsBoxVisible(!document.getElementById("lyricsCenterBox").classList.contains("show"));
   }
 
   function updateBottomNavActive(activeBtnId) {
-    var navIds = ["navBtnAll", "navBtnOffline", "navBtnFav", "navBtnCreator"];
-    navIds.forEach(function(id) {
+    ["navBtnAll", "navBtnOffline", "navBtnFav", "navBtnCreator"].forEach(function(id) {
       var el = document.getElementById(id);
-      if (el) {
-        if (id === activeBtnId) el.classList.add("active");
-        else el.classList.remove("active");
-      }
+      if (el) el.classList.toggle("active", id === activeBtnId);
     });
-
-    var offlineCnt = allSongs.filter(function(s) {
-      return hasIdInList(downloadedIds, s.id);
-    }).length;
-    var favCnt = allSongs.filter(function(s) {
-      return hasIdInList(favorites, s.id);
-    }).length;
-
+    var offlineCnt = allSongs.filter(function(s) { return hasIdInList(downloadedIds, s.id); }).length;
+    var favCnt = allSongs.filter(function(s) { return hasIdInList(favorites, s.id); }).length;
     document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီး (" + offlineCnt + ")";
     document.getElementById("navFavLabel").innerText = "ရွေးမှတ် (" + favCnt + ")";
   }
@@ -1220,17 +966,17 @@
   function handleNavAll() {
     returnToCategorySheetOnBack = false;
     updateBottomNavActive("navBtnAll");
-    openCategorySheet(false);
+    openCategorySheet();
   }
 
   function handleNavOffline() {
     returnToCategorySheetOnBack = false;
-    if (isLyricsOpen()) {
+    if (document.getElementById("lyricsCenterBox").classList.contains("show")) {
       openOverlaySongSheet("OFFLINE", "📥 ဒေါင်းထားသော သီချင်းများ");
       updateBottomNavActive("navBtnOffline");
       return;
     }
-    closeAllSheets(true);
+    closeAllSheets();
     currentCategory = "OFFLINE";
     document.getElementById("activeCatLabel").innerText = "📥 ဒေါင်းထားသော သီချင်းများ";
     updateBottomNavActive("navBtnOffline");
@@ -1239,12 +985,12 @@
 
   function handleNavFav() {
     returnToCategorySheetOnBack = false;
-    if (isLyricsOpen()) {
+    if (document.getElementById("lyricsCenterBox").classList.contains("show")) {
       openOverlaySongSheet("FAV", "❤️ ရွေးမှတ်ထားသော သီချင်းများ");
       updateBottomNavActive("navBtnFav");
       return;
     }
-    closeAllSheets(true);
+    closeAllSheets();
     currentCategory = "FAV";
     document.getElementById("activeCatLabel").innerText = "❤️ ရွေးမှတ်ထားသော သီချင်းများ";
     updateBottomNavActive("navBtnFav");
@@ -1252,37 +998,31 @@
   }
 
   function openOverlaySongSheet(catType, titleText) {
-    var wasOpen = isAnySheetOpen();
-    closeAllSheets(true);
+    closeAllSheets();
     overlayCategory = catType;
     document.getElementById("overlaySheetTitle").innerText = titleText;
     document.getElementById("overlaySearchInput").value = "";
     renderOverlaySongList();
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("overlaySongSheet").classList.add("open");
-    if (!wasOpen) pushBackTrap();
   }
 
-  function openCategorySheet(fromBack) {
-    var wasOpen = isAnySheetOpen();
-    closeAllSheets(true);
+  function openCategorySheet() {
+    closeAllSheets();
     renderCategoryOptions();
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("categorySheet").classList.add("open");
-    if (!wasOpen && !fromBack) pushBackTrap();
   }
 
   function openCreatorSheet() {
     returnToCategorySheetOnBack = false;
-    var wasOpen = isAnySheetOpen();
-    closeAllSheets(true);
+    closeAllSheets();
     updateBottomNavActive("navBtnCreator");
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("creatorSheet").classList.add("open");
-    if (!wasOpen) pushBackTrap();
   }
 
-  function closeAllSheets(skipHistoryPop) {
+  function closeAllSheets() {
     document.getElementById("sheetBackdrop").classList.remove("open");
     document.getElementById("categorySheet").classList.remove("open");
     document.getElementById("overlaySongSheet").classList.remove("open");
@@ -1294,35 +1034,23 @@
     var container = document.getElementById("categoryOptionsList");
     var baseCats = dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES;
     var catSet = new Set(baseCats);
-
     allSongs.forEach(function(s) {
-      if (s.category && s.category.trim()) {
-        catSet.add(s.category.trim());
-      }
+      if (s.category && s.category.trim()) catSet.add(s.category.trim());
     });
 
-    var dynamicCats = Array.from(catSet);
-    var options = [
-      { key: "ALL", icon: "🌸", label: "သီချင်းအားလုံး (All)", count: allSongs.length }
-    ];
-
-    dynamicCats.forEach(function(cat) {
+    var options = [{ key: "ALL", icon: "🌸", label: "သီချင်းအားလုံး (All)", count: allSongs.length }];
+    Array.from(catSet).forEach(function(cat) {
       var cnt = allSongs.filter(function(s) { return s.category === cat; }).length;
-      options.push({
-        key: cat,
-        icon: CATEGORY_ICONS[cat] || "🎶",
-        label: cat,
-        count: cnt
-      });
+      options.push({ key: cat, icon: CATEGORY_ICONS[cat] || "🎶", label: cat, count: cnt });
     });
 
     container.innerHTML = options.map(function(opt) {
       var selCls = currentCategory === opt.key ? "selected" : "";
       var safeKey = opt.key.replace(/'/g, "\\'");
       var safeDisplay = (opt.icon + " " + opt.label).replace(/'/g, "\\'");
-      return '<button class="cat-option-btn ' + selCls + '" onclick="selectCategoryFromSheet(\'' + safeKey + '\', \'' + safeDisplay + '\')">' +
+      return '<button class="cat-choice ' + selCls + '" onclick="selectCategoryFromSheet(\'' + safeKey + '\', \'' + safeDisplay + '\')">' +
         '<span>' + opt.icon + ' ' + opt.label + '</span>' +
-        '<span class="cat-option-badge">' + opt.count + ' ပုဒ်</span>' +
+        '<span>' + opt.count + ' ပုဒ်</span>' +
       '</button>';
     }).join("");
   }
@@ -1333,12 +1061,11 @@
     filterSongs();
     returnToCategorySheetOnBack = (catKey !== "ALL");
 
-    if (isLyricsOpen()) {
+    if (document.getElementById("lyricsCenterBox").classList.contains("show")) {
       openOverlaySongSheet(catKey, displayLabel);
       updateBottomNavActive("navBtnAll");
     } else {
-      closeAllSheets(true);
-      if (catKey !== "ALL") pushBackTrap();
+      closeAllSheets();
     }
   }
   async function fetchSongs() {
@@ -1354,20 +1081,16 @@
       ]);
 
       if (results[0].ok) {
-        var data = await results[0].json();
-        allSongs = data;
-        localStorage.setItem("wedding_cached_songs", JSON.stringify(data));
+        allSongs = await results[0].json();
+        localStorage.setItem("wedding_cached_songs", JSON.stringify(allSongs));
       }
       if (results[1].ok) {
         var catRows = await results[1].json();
         dbCategories = catRows.map(function(r) { return r.name; });
         localStorage.setItem("wedding_cached_cats", JSON.stringify(dbCategories));
       }
-
       refreshAllViews();
-    } catch (err) {
-      console.log("Using cached data.");
-    }
+    } catch (err) {}
   }
 
   function filterSongs() {
@@ -1388,29 +1111,15 @@
     renderSongList();
   }
 
-    function isSameId(a, b) {
-    if (a === null || a === undefined || b === null || b === undefined) return false;
-    return String(a) === String(b);
-  }
-
-  function hasIdInList(list, id) {
-    return list.some(function(item) { return isSameId(item, id); });
-  }
-
   function buildSongItemsHTML(songsArray, catType, closeOverlayOnPlay) {
     if (songsArray.length === 0) {
       var msg = "သီချင်း မတွေ့ရှိပါ။";
-      if (catType === "OFFLINE") {
-        msg = "ဒေါင်းလုဒ်ဆွဲထားသော သီချင်း မရှိသေးပါ။ ⬇️ ခလုတ်ကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။";
-      } else if (catType === "FAV") {
-        msg = "ရွေးမှတ်ထားသော သီချင်း မရှိသေးပါ။ 🤍 ခလုတ်ကို နှိပ်၍ မှတ်သားနိုင်ပါသည်။";
-      }
-      return '<div class="empty-state">' + msg + '</div>';
+      if (catType === "OFFLINE") msg = "ဒေါင်းလုဒ်ဆွဲထားသော သီချင်း မရှိသေးပါ။";
+      else if (catType === "FAV") msg = "ရွေးမှတ်ထားသော သီချင်း မရှိသေးပါ။";
+      return '<div class="empty-msg">' + msg + '</div>';
     }
 
-    var currentPlayingId = (currentSongIndex >= 0 && allSongs[currentSongIndex])
-      ? allSongs[currentSongIndex].id
-      : null;
+    var currentPlayingId = (currentSongIndex >= 0 && allSongs[currentSongIndex]) ? allSongs[currentSongIndex].id : null;
 
     return songsArray.map(function(song, idx) {
       var isPlaying = isSameId(song.id, currentPlayingId);
@@ -1424,25 +1133,24 @@
       var heartIcon = isLiked ? "❤️" : "🤍";
       var safeId = String(song.id).replace(/'/g, "\\'");
 
-      return '<div class="song-item ' + (isPlaying ? "active" : "") + '" onclick="playSongById(\'' + safeId + '\', ' + closeOverlayOnPlay + ')">' +
-        '<div class="item-left">' +
-          '<div class="track-num">' + numText + '</div>' +
-          '<div class="item-info">' +
-            '<div class="item-title">' + song.title + '</div>' +
-            '<div class="item-sub">' + song.artist + ' • ' + song.category + '</div>' +
+      return '<div class="song-row ' + (isPlaying ? "active" : "") + '" onclick="playSongById(\'' + safeId + '\', ' + closeOverlayOnPlay + ')">' +
+        '<div class="row-left">' +
+          '<div class="row-num">' + numText + '</div>' +
+          '<div class="row-meta">' +
+            '<div class="row-title">' + song.title + '</div>' +
+            '<div class="row-sub">' + song.artist + ' • ' + song.category + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="item-actions">' +
-          '<button class="mini-btn ' + dlClass + '" onclick="toggleDownload(event, \'' + safeId + '\')">' + dlIcon + '</button>' +
-          '<button class="mini-btn" onclick="toggleFavorite(event, \'' + safeId + '\')">' + heartIcon + '</button>' +
+        '<div class="row-actions">' +
+          '<button class="icon-action-btn ' + dlClass + '" onclick="toggleDownload(event, \'' + safeId + '\')">' + dlIcon + '</button>' +
+          '<button class="icon-action-btn" onclick="toggleFavorite(event, \'' + safeId + '\')">' + heartIcon + '</button>' +
         '</div>' +
       '</div>';
     }).join("");
   }
 
   function renderSongList() {
-    var listDiv = document.getElementById("songList");
-    listDiv.innerHTML = buildSongItemsHTML(filteredSongs, currentCategory, false);
+    document.getElementById("songList").innerHTML = buildSongItemsHTML(filteredSongs, currentCategory, false);
   }
 
   function renderOverlaySongList() {
@@ -1453,11 +1161,9 @@
         overlayCategory === "OFFLINE" ? hasIdInList(downloadedIds, song.id) :
         overlayCategory === "FAV" ? hasIdInList(favorites, song.id) :
         song.category === overlayCategory;
-
       var matchesSearch =
         song.title.toLowerCase().indexOf(query) !== -1 ||
         song.artist.toLowerCase().indexOf(query) !== -1;
-
       return matchesCat && matchesSearch;
     });
     document.getElementById("overlaySongList").innerHTML = buildSongItemsHTML(list, overlayCategory, true);
@@ -1466,16 +1172,13 @@
   function refreshAllViews() {
     syncNavToCurrentCat();
     filterSongs();
-    if (document.getElementById("overlaySongSheet").classList.contains("open")) {
-      renderOverlaySongList();
-    }
+    if (document.getElementById("overlaySongSheet").classList.contains("open")) renderOverlaySongList();
   }
 
   async function toggleDownload(event, id) {
     event.stopPropagation();
     var song = allSongs.find(function(s) { return isSameId(s.id, id); });
     if (!song || !("caches" in window)) return;
-
     var keyId = String(song.id);
 
     if (hasIdInList(downloadedIds, song.id)) {
@@ -1513,7 +1216,7 @@
       downloadedIds.push(song.id);
       localStorage.setItem("wedding_downloaded_ids", JSON.stringify(downloadedIds));
     } catch (err) {
-      showAppAlert("Download ဆွဲ၍မရပါ- " + err.message, "အမှားအယွင်း ဖြစ်ပေါ်ပါသည်", "⚠️");
+      showAppAlert("Download ဆွဲ၍မရပါ- " + err.message, "အသိပေးချက်", "⚠️");
     } finally {
       downloadingSet.delete(keyId);
       refreshAllViews();
@@ -1524,7 +1227,6 @@
     event.stopPropagation();
     var song = allSongs.find(function(s) { return isSameId(s.id, id); });
     if (!song) return;
-
     if (hasIdInList(favorites, song.id)) {
       favorites = favorites.filter(function(favId) { return !isSameId(favId, song.id); });
     } else {
@@ -1547,13 +1249,9 @@
 
   function setPlayUI(isPlaying) {
     playPauseBtn.innerText = isPlaying ? "⏸" : "▶";
-    if (isPlaying) {
-      heroPlayer.classList.add("playing");
-      startKaraokeLoop();
-    } else {
-      heroPlayer.classList.remove("playing");
-      cancelAnimationFrame(karaokeRaf);
-    }
+    heroPlayer.classList.toggle("playing", isPlaying);
+    if (isPlaying) startKaraokeLoop();
+    else cancelAnimationFrame(karaokeRaf);
   }
 
   async function playSongById(id, closeOverlayAfter) {
@@ -1580,9 +1278,7 @@
     audio.pause();
     audio.src = playUrl;
     audio.load();
-    audio.play().catch(function(err) {
-      console.log("Playback error:", err);
-    });
+    audio.play().catch(function() {});
     setPlayUI(true);
 
     document.getElementById("heroCategory").innerText = song.category;
@@ -1595,7 +1291,7 @@
 
     if (closeOverlayAfter) {
       returnToCategorySheetOnBack = false;
-      closeAllSheets(true);
+      closeAllSheets();
     }
   }
 
@@ -1604,13 +1300,8 @@
       if (filteredSongs.length > 0) playSongById(filteredSongs[0].id, false);
       return;
     }
-    if (audio.paused) {
-      audio.play();
-      setPlayUI(true);
-    } else {
-      audio.pause();
-      setPlayUI(false);
-    }
+    if (audio.paused) { audio.play(); setPlayUI(true); }
+    else { audio.pause(); setPlayUI(false); }
   }
 
   function skipSeconds(sec) {
@@ -1622,25 +1313,14 @@
 
   function cyclePlayMode() {
     var btn = document.getElementById("playModeBtn");
-    if (playMode === "ALL") {
-      playMode = "ONE";
-      btn.innerText = "🔂 1";
-    } else if (playMode === "ONE") {
-      playMode = "OFF";
-      btn.innerText = "⏹ Off";
-    } else {
-      playMode = "ALL";
-      btn.innerText = "🔁 All";
-    }
+    if (playMode === "ALL") { playMode = "ONE"; btn.innerText = "🔂 1"; }
+    else if (playMode === "ONE") { playMode = "OFF"; btn.innerText = "⏹ Off"; }
+    else { playMode = "ALL"; btn.innerText = "🔁 All"; }
   }
 
   function getActiveCategoryPlaylist() {
-    if (currentCategory === "OFFLINE") {
-      return allSongs.filter(function(s) { return hasIdInList(downloadedIds, s.id); });
-    }
-    if (currentCategory === "FAV") {
-      return allSongs.filter(function(s) { return hasIdInList(favorites, s.id); });
-    }
+    if (currentCategory === "OFFLINE") return allSongs.filter(function(s) { return hasIdInList(downloadedIds, s.id); });
+    if (currentCategory === "FAV") return allSongs.filter(function(s) { return hasIdInList(favorites, s.id); });
     if (currentCategory !== "ALL") {
       var catList = allSongs.filter(function(s) { return s.category === currentCategory; });
       if (catList.length > 0) return catList;
@@ -1653,8 +1333,7 @@
     if (listToUse.length === 0) return;
     var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
     var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
-    var nextPos = pos === -1 ? 0 : (pos + 1) % listToUse.length;
-    playSongById(listToUse[nextPos].id, false);
+    playSongById(listToUse[pos === -1 ? 0 : (pos + 1) % listToUse.length].id, false);
   }
 
   function prevSong() {
@@ -1662,8 +1341,7 @@
     if (listToUse.length === 0) return;
     var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
     var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
-    var prevPos = pos === -1 ? 0 : (pos - 1 + listToUse.length) % listToUse.length;
-    playSongById(listToUse[prevPos].id, false);
+    playSongById(listToUse[pos === -1 ? 0 : (pos - 1 + listToUse.length) % listToUse.length].id, false);
   }
 
   audio.addEventListener("timeupdate", function() {
@@ -1677,20 +1355,15 @@
 
   audio.addEventListener("ended", function() {
     if (playMode === "ONE") {
-      audio.currentTime = 0;
-      audio.play();
-      setPlayUI(true);
+      audio.currentTime = 0; audio.play(); setPlayUI(true);
     } else if (playMode === "OFF") {
       var listToUse = getActiveCategoryPlaylist();
       var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
       var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
-
       if (pos !== -1 && pos + 1 < listToUse.length) {
         playSongById(listToUse[pos + 1].id, false);
       } else {
-        audio.pause();
-        audio.currentTime = 0;
-        seekBar.value = 0;
+        audio.pause(); audio.currentTime = 0; seekBar.value = 0;
         document.getElementById("currentTime").innerText = "0:00";
         setPlayUI(false);
       }
@@ -1718,17 +1391,15 @@
     var body = document.getElementById("lyricsPanel");
     parsedLyrics = [];
     if (!lrcText.trim()) {
-      body.innerHTML = '<p style="color:#374151;font-size:14px;font-weight:600;margin:auto;">ဤသီချင်းအတွက် စာသား မထည့်သွင်းရသေးပါ။</p>';
+      body.innerHTML = '<p style="color:#6b7280;font-size:13.5px;">ဤသီချင်းအတွက် စာသား မထည့်သွင်းရသေးပါ။</p>';
       return;
     }
-
     var lineRegex = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/;
     var wordRegex = /<(\d{2}):(\d{2})\.(\d{2,3})>([^<]*)/g;
 
     lrcText.split("\n").forEach(function(line) {
       var trimmed = line.trim();
       if (!trimmed || /^\[(ti|ar|al|by|offset):/i.test(trimmed)) return;
-
       var match = trimmed.match(lineRegex);
       if (match) {
         var lineTime = parseTimeTag(match[1], match[2], match[3]);
@@ -1736,166 +1407,68 @@
         var words = [];
         var wMatch;
         wordRegex.lastIndex = 0;
-
         while ((wMatch = wordRegex.exec(rawContent)) !== null) {
-          words.push({
-            time: parseTimeTag(wMatch[1], wMatch[2], wMatch[3]),
-            text: wMatch[4]
-          });
+          words.push({ time: parseTimeTag(wMatch[1], wMatch[2], wMatch[3]), text: wMatch[4] });
         }
-
-        if (words.length > 0) {
-          parsedLyrics.push({ time: lineTime, words: words });
-        } else if (rawContent) {
-          parsedLyrics.push({ time: lineTime, text: rawContent, words: null });
-        }
+        if (words.length > 0) parsedLyrics.push({ time: lineTime, words: words });
+        else if (rawContent) parsedLyrics.push({ time: lineTime, text: rawContent, words: null });
       } else {
         var cleanFallback = trimmed.replace(/<\d{2}:\d{2}\.\d{2,3}>/g, "").trim();
-        if (cleanFallback) {
-          parsedLyrics.push({ time: -1, text: cleanFallback, words: null });
-        }
+        if (cleanFallback) parsedLyrics.push({ time: -1, text: cleanFallback, words: null });
       }
     });
 
     body.innerHTML = parsedLyrics.map(function(item, idx) {
-      var initialActive = (idx === 0) ? " active" : "";
+      var cls = idx === 0 ? " active" : "";
       if (item.words) {
         var spans = item.words.map(function(w, wIdx) {
-          var safeText = w.text.replace(/ /g, "&nbsp;");
-          return '<span class="k-word" id="kw-' + idx + '-' + wIdx + '">' + safeText + '</span>';
+          return '<span class="k-word" id="kw-' + idx + '-' + wIdx + '">' + w.text.replace(/ /g, "&nbsp;") + '</span>';
         }).join("");
-        return '<div class="lyric-line' + initialActive + '" id="lyric-' + idx + '">' + spans + '</div>';
-      } else {
-        return '<div class="lyric-line' + initialActive + '" id="lyric-' + idx + '">' + item.text + '</div>';
+        return '<div class="lyric-line' + cls + '" id="lyric-' + idx + '">' + spans + '</div>';
       }
+      return '<div class="lyric-line' + cls + '" id="lyric-' + idx + '">' + item.text + '</div>';
     }).join("");
-  }
-
-  function updateWordHighlight(idx, item, currentTime, nextLineTime) {
-    var activeWordIdx = -1;
-    for (var w = 0; w < item.words.length; w++) {
-      if (currentTime >= item.words[w].time) {
-        activeWordIdx = w;
-      }
-    }
-
-    item.words.forEach(function(wObj, wIdx) {
-      var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
-      if (!wEl) return;
-
-      if (wIdx < activeWordIdx) {
-        wEl.classList.remove("current");
-        wEl.classList.add("done");
-      } else if (wIdx === activeWordIdx) {
-        wEl.classList.remove("done");
-        wEl.classList.add("current");
-
-        var estEnd = wObj.time + Math.min(1.5, Math.max(0.45, wObj.text.trim().length * 0.12));
-        var wEnd = (wIdx + 1 < item.words.length)
-          ? item.words[wIdx + 1].time
-          : Math.min(nextLineTime, estEnd);
-
-        var wDur = Math.max(0.15, wEnd - wObj.time);
-        var wProg = Math.min(100, Math.max(0, ((currentTime - wObj.time) / wDur) * 100));
-        wEl.style.setProperty("--wprog", wProg.toFixed(1) + "%");
-      } else {
-        wEl.classList.remove("done", "current");
-        wEl.style.setProperty("--wprog", "0%");
-      }
-    });
-  }
-
-  function resetWordHighlight(idx, item) {
-    if (!item.words) return;
-    item.words.forEach(function(_, wIdx) {
-      var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
-      if (wEl) {
-        wEl.classList.remove("done", "current");
-        wEl.style.setProperty("--wprog", "0%");
-      }
-    });
   }
 
   function syncKaraokeLyrics(currentTime) {
     if (parsedLyrics.length === 0) return;
-
     var activeIdx = 0;
     for (var i = 0; i < parsedLyrics.length; i++) {
-      var item = parsedLyrics[i];
-      if (item.time === -1) continue;
-
-      if (currentTime >= item.time) {
-        activeIdx = i;
-        if (i + 1 < parsedLyrics.length && parsedLyrics[i + 1].time !== -1) {
-          var nextTime = parsedLyrics[i + 1].time;
-          var lineFinish = item.time + 4.2;
-          if (item.words && item.words.length > 0) {
-            var lastW = item.words[item.words.length - 1];
-            lineFinish = lastW.time + Math.min(1.5, Math.max(0.45, lastW.text.trim().length * 0.12));
-          }
-          var leadIn = Math.min(nextTime - 0.8, lineFinish + 0.35);
-          if (currentTime >= leadIn && currentTime >= item.time + 0.8) {
-            activeIdx = i + 1;
-          }
-        }
-      }
+      if (parsedLyrics[i].time !== -1 && currentTime >= parsedLyrics[i].time) activeIdx = i;
     }
 
-    var lines = document.querySelectorAll(".lyric-line");
-    lines.forEach(function(el, idx) {
+    document.querySelectorAll(".lyric-line").forEach(function(el, idx) {
       var item = parsedLyrics[idx];
-      var nextLineTime = (idx + 1 < parsedLyrics.length && parsedLyrics[idx + 1].time !== -1)
-        ? parsedLyrics[idx + 1].time
-        : (audio.duration || item.time + 4);
-
       if (idx < activeIdx) {
-        el.classList.remove("active", "line-sweep");
-        el.classList.add("sung");
+        el.classList.remove("active"); el.classList.add("sung");
       } else if (idx === activeIdx) {
-        el.classList.remove("sung");
-        el.classList.add("active");
-
+        el.classList.remove("sung"); el.classList.add("active");
         if (item.words) {
-          el.classList.remove("line-sweep");
-          updateWordHighlight(idx, item, currentTime, nextLineTime);
-        } else {
-          el.classList.add("line-sweep");
-          var cappedEnd = Math.min(nextLineTime, item.time + 4.5);
-          var dur = Math.max(0.5, cappedEnd - item.time);
-          var prog = Math.min(100, Math.max(0, ((currentTime - item.time) / dur) * 100));
-          el.style.setProperty("--prog", prog.toFixed(1) + "%");
+          var activeW = -1;
+          for (var w = 0; w < item.words.length; w++) {
+            if (currentTime >= item.words[w].time) activeW = w;
+          }
+          item.words.forEach(function(_, wIdx) {
+            var wEl = document.getElementById("kw-" + idx + "-" + wIdx);
+            if (!wEl) return;
+            wEl.classList.toggle("done", wIdx < activeW);
+            wEl.classList.toggle("current", wIdx === activeW);
+          });
         }
-
         if (lastActiveIdx !== activeIdx) {
           lastActiveIdx = activeIdx;
-          var panel = document.getElementById("lyricsPanel");
-          panel.scrollTo({ top: 0, behavior: "smooth" });
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       } else {
-        el.classList.remove("active", "sung", "line-sweep");
-        el.style.setProperty("--prog", "0%");
-        resetWordHighlight(idx, item);
+        el.classList.remove("active", "sung");
       }
     });
   }
-  function tryNextCreatorImg(img) {
-    var candidates = ["./creator.png", "./creator.jpeg", "./Creator.jpg", "./Creator.png", "./Creator.jpeg"];
-    var idx = parseInt(img.getAttribute("data-try") || "0", 10);
-    if (idx < candidates.length) {
-      img.setAttribute("data-try", idx + 1);
-      img.src = candidates[idx];
-    } else {
-      img.style.display = "none";
-      img.parentElement.innerText = "💐";
-    }
-  }
+
   fetchSongs();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").then(function(reg) {
-      reg.update();
-    });
+    navigator.serviceWorker.register("./sw.js").then(function(reg) { reg.update(); });
   }
 </script>
-
 </body>
 </html>
