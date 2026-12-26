@@ -1,70 +1,59 @@
-const APP_CACHE = "wedding-app-shell-v1";
-const AUDIO_CACHE = "wedding-songs-offline-v4";
-
-const APP_ASSETS = [
+const CACHE_NAME = "wedding-app-shell-v5";
+const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.png"
 ];
 
-// 1. App ဖိုင်များကို Cache ထဲသို့ ကြိုတင်သိမ်းဆည်းခြင်း
+// Install: ဖိုင်အသစ်များကို ချက်ချင်း အသက်သွင်းမည်
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(APP_CACHE).then((cache) => {
-      return cache.addAll(APP_ASSETS).catch((err) => {
-        console.log("Some assets failed to cache during install:", err);
-      });
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
     })
   );
-  self.skipWaiting();
 });
 
-// 2. ဗားရှင်းအဟောင်း Cache များကို ရှင်းလင်းခြင်း (Audio Cache ကို မဖျက်ပါ)
+// Activate: ယခင် Cache အဟောင်းများကို အလိုအလျောက် ဖျက်ပစ်မည်
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
+    caches.keys().then((keys) => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== APP_CACHE && cacheName !== AUDIO_CACHE) {
-            return caches.delete(cacheName);
-          }
-        })
+        keys
+          .filter((key) => key !== CACHE_NAME && key !== "wedding-songs-offline-v4")
+          .map((key) => caches.delete(key))
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// 3. Online/Offline တောင်းဆိုမှုများကို စီမံခန့်ခွဲခြင်း
+// Fetch: အင်တာနက်ရှိလျှင် GitHub မှ ကုဒ်အသစ်ကို အရင်ယူပြီး Offline ဖြစ်မှ Cache ကို သုံးမည်
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+  if (event.request.method !== "GET") return;
 
-  const url = new URL(req.url);
+  const url = new URL(event.request.url);
 
-  // Supabase API တောင်းဆိုမှုများကို အင်တာနက်မှ တိုက်ရိုက်ယူမည် (index.html က localStorage ဖြင့် Offline ထိန်းထားပြီးသားဖြစ်သည်)
+  // Supabase API နှင့် Audio ဖိုင်များကို Service Worker မှ ကြားဖြတ်မထိန်းချုပ်ဘဲ ပုံမှန်အတိုင်း လွှတ်ပေးမည်
   if (url.hostname.includes("supabase.co")) {
     return;
   }
 
-  // App UI ဖိုင်များအတွက် Network First (Online ဖြစ်လျှင် အသစ်ဆုံးယူမည်၊ Offline ဖြစ်လျှင် Cache မှ ဖွင့်ပေးမည်)
-  event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && url.origin === self.location.origin) {
-          const resClone = networkRes.clone();
-          caches.open(APP_CACHE).then((cache) => cache.put(req, resClone));
-        }
-        return networkRes;
-      })
-      .catch(() => {
-        return caches.match(req).then((cachedRes) => {
-          if (cachedRes) return cachedRes;
-          if (req.mode === "navigate") {
-            return caches.match("./index.html");
+  // App UI ဖိုင်များ (index.html, manifest.json စသည်) အတွက် Network-First စနစ်
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
-        });
-      })
-  );
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request);
+        })
+    );
+  }
 });
