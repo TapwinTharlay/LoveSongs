@@ -957,7 +957,7 @@
         </div>
 
         <div class="creator-links">
-          <a href="tel:09259017401" class="creator-link-btn">
+          <a href="tel:09259017401" class="creator-link-btn" onclick="confirmCallCreator(event, '09259017401', '09-259017401')">
             <span>📞</span>
             <span>09-259017401</span>
           </a>
@@ -1885,6 +1885,19 @@
       }
     });
   }
+  function confirmCallCreator(event, rawPhone, displayPhone) {
+    event.preventDefault();
+    showAppConfirm(
+      "ဖန်တီးသူ အရှင်အဂ္ဂဓမ္မ (" + displayPhone + ") သို့ ဖုန်းခေါ်ဆိုမည်လား?",
+      "ဖုန်းခေါ်ဆိုရန်",
+      "📞",
+      "ဖုန်းခေါ်မည်",
+      "မခေါ်တော့ပါ",
+      function() {
+        window.location.href = "tel:" + rawPhone;
+      }
+    );
+  }  
   function tryNextCreatorImg(img) {
     var candidates = ["./creator.png", "./creator.jpeg", "./Creator.jpg", "./Creator.png", "./Creator.jpeg"];
     var idx = parseInt(img.getAttribute("data-try") || "0", 10);
