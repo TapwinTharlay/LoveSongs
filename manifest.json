@@ -1,24 +1,26 @@
 {
+  "id": "/LoveSongs/",
   "name": "မင်္ဂလာစုံတွဲ & အချစ်တေးများ",
   "short_name": "မင်္ဂလာတေး",
   "description": "မင်္ဂလာစုံတွဲတေးများနှင့် အချစ်သီချင်းများကို ကာရာအိုကေစာသားဖြင့် နားဆင်နိုင်သော App",
-  "start_url": "./index.html",
+  "start_url": "/LoveSongs/index.html",
+  "scope": "/LoveSongs/",
   "display": "standalone",
   "background_color": "#f8f4f6",
   "theme_color": "#881337",
   "orientation": "portrait",
-"icons": [
-  {
-    "src": "./icon.png",
-    "sizes": "192x192",
-    "type": "image/png",
-    "purpose": "any maskable"
-  },
-  {
-    "src": "./icon.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any maskable"
-  }
-]
+  "icons": [
+    {
+      "src": "https://github.io",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "https://github.io",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
 }
