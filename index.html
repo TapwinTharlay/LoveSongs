@@ -849,6 +849,7 @@
   var downloadingSet = new Set();
   var playMode = "ALL";
   var karaokeRaf = null;
+  var isHandlingBack = false;
 
   var audio = document.getElementById("audioPlayer");
   var playPauseBtn = document.getElementById("playPauseBtn");
@@ -866,16 +867,53 @@
   window.addEventListener("offline", updateNetworkBadge);
   updateNetworkBadge();
 
+  function isAnySheetOpen() {
+    return document.getElementById("sheetBackdrop").classList.contains("open");
+  }
+
   function isLyricsOpen() {
     return document.getElementById("lyricsCenterBox").classList.contains("show");
   }
 
-  function setLyricsBoxVisible(show) {
+  function pushBackTrap() {
+    try {
+      window.history.pushState({ appStep: true }, "");
+    } catch (e) {}
+  }
+
+  window.addEventListener("load", function() {
+    try {
+      window.history.replaceState({ appBase: true }, "");
+      pushBackTrap();
+    } catch (e) {}
+  });
+
+  window.addEventListener("popstate", function() {
+    if (isHandlingBack) return;
+    isHandlingBack = true;
+
+    if (isAnySheetOpen()) {
+      closeAllSheets(true);
+      pushBackTrap();
+    } else if (isLyricsOpen()) {
+      setLyricsBoxVisible(false, true);
+      pushBackTrap();
+    }
+
+    setTimeout(function() {
+      isHandlingBack = false;
+    }, 60);
+  });
+
+  function setLyricsBoxVisible(show, fromBack) {
     var box = document.getElementById("lyricsCenterBox");
     var songView = document.getElementById("mainSongView");
     var btn = document.getElementById("lyricsToggleBtn");
 
     if (show) {
+      if (!isLyricsOpen() && !fromBack) {
+        pushBackTrap();
+      }
       box.classList.add("show");
       songView.classList.add("hidden");
       btn.classList.add("active");
@@ -889,7 +927,7 @@
   }
 
   function toggleLyricsBox() {
-    setLyricsBoxVisible(!isLyricsOpen());
+    setLyricsBoxVisible(!isLyricsOpen(), false);
   }
 
   function updateBottomNavActive(activeBtnId) {
@@ -930,7 +968,7 @@
       updateBottomNavActive("navBtnOffline");
       return;
     }
-    closeAllSheets();
+    closeAllSheets(true);
     currentCategory = "OFFLINE";
     document.getElementById("activeCatLabel").innerText = "📥 ဒေါင်းထားသော သီချင်းများ";
     updateBottomNavActive("navBtnOffline");
@@ -943,7 +981,7 @@
       updateBottomNavActive("navBtnFav");
       return;
     }
-    closeAllSheets();
+    closeAllSheets(true);
     currentCategory = "FAV";
     document.getElementById("activeCatLabel").innerText = "❤️ ရွေးမှတ်ထားသော သီချင်းများ";
     updateBottomNavActive("navBtnFav");
@@ -951,30 +989,36 @@
   }
 
   function openOverlaySongSheet(catType, titleText) {
-    closeAllSheets();
+    var wasOpen = isAnySheetOpen();
+    closeAllSheets(true);
     overlayCategory = catType;
     document.getElementById("overlaySheetTitle").innerText = titleText;
     document.getElementById("overlaySearchInput").value = "";
     renderOverlaySongList();
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("overlaySongSheet").classList.add("open");
+    if (!wasOpen) pushBackTrap();
   }
 
   function openCategorySheet() {
-    closeAllSheets();
+    var wasOpen = isAnySheetOpen();
+    closeAllSheets(true);
     renderCategoryOptions();
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("categorySheet").classList.add("open");
+    if (!wasOpen) pushBackTrap();
   }
 
   function openCreatorSheet() {
-    closeAllSheets();
+    var wasOpen = isAnySheetOpen();
+    closeAllSheets(true);
     updateBottomNavActive("navBtnCreator");
     document.getElementById("sheetBackdrop").classList.add("open");
     document.getElementById("creatorSheet").classList.add("open");
+    if (!wasOpen) pushBackTrap();
   }
 
-  function closeAllSheets() {
+  function closeAllSheets(skipHistoryPop) {
     document.getElementById("sheetBackdrop").classList.remove("open");
     document.getElementById("categorySheet").classList.remove("open");
     document.getElementById("overlaySongSheet").classList.remove("open");
@@ -1022,9 +1066,14 @@
   function selectCategoryFromSheet(catKey, displayLabel) {
     currentCategory = catKey;
     document.getElementById("activeCatLabel").innerText = displayLabel;
-    closeAllSheets();
-    setLyricsBoxVisible(false);
     filterSongs();
+
+    if (isLyricsOpen()) {
+      openOverlaySongSheet(catKey, displayLabel);
+      updateBottomNavActive("navBtnAll");
+    } else {
+      closeAllSheets(true);
+    }
   }
   async function fetchSongs() {
     syncNavToCurrentCat();
@@ -1124,8 +1173,10 @@
     var query = document.getElementById("overlaySearchInput").value.toLowerCase().trim();
     var list = allSongs.filter(function(song) {
       var matchesCat =
+        overlayCategory === "ALL" ? true :
         overlayCategory === "OFFLINE" ? downloadedIds.indexOf(song.id) !== -1 :
-        overlayCategory === "FAV" ? favorites.indexOf(song.id) !== -1 : true;
+        overlayCategory === "FAV" ? favorites.indexOf(song.id) !== -1 :
+        song.category === overlayCategory;
 
       var matchesSearch =
         song.title.toLowerCase().indexOf(query) !== -1 ||
@@ -1250,7 +1301,7 @@
     renderSongList();
 
     if (closeOverlayAfter) {
-      closeAllSheets();
+      closeAllSheets(true);
     }
   }
 
@@ -1267,7 +1318,6 @@
       setPlayUI(false);
     }
   }
-
   function skipSeconds(sec) {
     if (!isNaN(audio.duration)) {
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + sec));
