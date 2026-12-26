@@ -1519,11 +1519,19 @@
       audio.play();
       setPlayUI(true);
     } else if (playMode === "OFF") {
-      audio.pause();
-      audio.currentTime = 0;
-      seekBar.value = 0;
-      document.getElementById("currentTime").innerText = "0:00";
-      setPlayUI(false);
+      var listToUse = getActiveCategoryPlaylist();
+      var currentId = allSongs[currentSongIndex] ? allSongs[currentSongIndex].id : null;
+      var pos = listToUse.findIndex(function(s) { return isSameId(s.id, currentId); });
+
+      if (pos !== -1 && pos + 1 < listToUse.length) {
+        playSongById(listToUse[pos + 1].id, false);
+      } else {
+        audio.pause();
+        audio.currentTime = 0;
+        seekBar.value = 0;
+        document.getElementById("currentTime").innerText = "0:00";
+        setPlayUI(false);
+      }
     } else {
       nextSong();
     }
