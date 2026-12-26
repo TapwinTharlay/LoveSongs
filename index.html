@@ -1894,10 +1894,18 @@
       "ဖုန်းခေါ်မည်",
       "မခေါ်တော့ပါ",
       function() {
-        window.location.href = "tel:" + rawPhone;
+        var isAndroid = /Android/i.test(navigator.userAgent);
+        if (isAndroid) {
+          window.location.href = "intent://" + rawPhone + "#Intent;scheme=tel;action=android.intent.action.CALL;end";
+          setTimeout(function() {
+            window.location.href = "tel:" + rawPhone;
+          }, 500);
+        } else {
+          window.location.href = "tel:" + rawPhone;
+        }
       }
     );
-  }  
+  } 
   function tryNextCreatorImg(img) {
     var candidates = ["./creator.png", "./creator.jpeg", "./Creator.jpg", "./Creator.png", "./Creator.jpeg"];
     var idx = parseInt(img.getAttribute("data-try") || "0", 10);
