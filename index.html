@@ -1096,12 +1096,13 @@
     filterSongs();
   }
 
+  var guardStepCount = 0;
+
   function pushBackTrap() {
     if (isExitingApp) return;
     try {
-      if (!window.history.state || !window.history.state.appStep) {
-        window.history.pushState({ appStep: true }, "", window.location.href);
-      }
+      guardStepCount += 1;
+      window.history.pushState({ appStep: guardStepCount }, "", window.location.href);
     } catch (e) {}
   }
 
@@ -1117,7 +1118,10 @@
 
   ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(function(evtName) {
     window.addEventListener(evtName, function() {
-      pushBackTrap();
+      if (isExitingApp) return;
+      if (!window.history.state || !window.history.state.appStep) {
+        pushBackTrap();
+      }
     }, { capture: true, passive: true });
   });
 
@@ -1126,36 +1130,30 @@
     if (isHandlingBack) return;
     isHandlingBack = true;
 
+    pushBackTrap();
+
     if (isAppModalOpen()) {
       closeAppModal();
-      pushBackTrap();
     } else if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
-      pushBackTrap();
     } else if (isCategorySheetOpen()) {
       closeAllSheets(true);
       if (currentCategory !== "ALL") {
         resetToHomeAllSongs();
       }
-      pushBackTrap();
     } else if (isAnySheetOpen()) {
       returnToCategorySheetOnBack = false;
       closeAllSheets(true);
-      pushBackTrap();
     } else if (!isLyricsOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
-      pushBackTrap();
     } else if (!isLyricsOpen() && currentCategory !== "ALL") {
       resetToHomeAllSongs();
-      pushBackTrap();
     } else if (isLyricsOpen()) {
       returnToCategorySheetOnBack = false;
       setLyricsBoxVisible(false, true);
-      pushBackTrap();
     } else {
-      pushBackTrap();
       showAppConfirm(
         "ခံစားနားဆင် ချစ်တေးသံစဉ် App မှ ထွက်တော့မည်လား?",
         "App မှ ထွက်ရန်",
@@ -1164,7 +1162,7 @@
         "ဆက်နားဆင်မည်",
         function() {
           isExitingApp = true;
-          window.history.go(-2);
+          window.history.go(-(guardStepCount + 2));
           setTimeout(function() {
             window.close();
           }, 150);
