@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>မင်္ဂလာစုံတွဲ & အချစ်တေးများ</title>
+  <title>ခံစားနားဆင် ချစ်တေးသံစဉ်</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#881337" />
   <link rel="apple-touch-icon" href="./icon.png" />
@@ -756,7 +756,7 @@
 <div class="app-shell">
   <div class="top-section">
     <div class="top-bar">
-      <div class="brand-title">💐 မင်္ဂလာတေး & အချစ်သီချင်း</div>
+      <div class="brand-title">💐 ခံစားနားဆင် ချစ်တေးသံစဉ်</div>
       <div class="status-pill" id="netStatus">🟢 Online</div>
     </div>
 
@@ -824,15 +824,15 @@
   <div class="bottom-nav-bar">
     <button class="nav-tab-btn active" id="navBtnAll" onclick="handleNavAll()">
       <span class="nav-tab-icon">🌸</span>
-      <span class="nav-tab-text">အားလုံး</span>
+      <span class="nav-tab-text">ရွေးချယ်စရာများ</span>
     </button>
     <button class="nav-tab-btn" id="navBtnOffline" onclick="handleNavOffline()">
       <span class="nav-tab-icon">📥</span>
-      <span class="nav-tab-text" id="navOfflineLabel">ဒေါင်းပြီး</span>
+      <span class="nav-tab-text" id="navOfflineLabel">ဒေါင်းပြီးသီချင်းများ</span>
     </button>
     <button class="nav-tab-btn" id="navBtnFav" onclick="handleNavFav()">
       <span class="nav-tab-icon">❤️</span>
-      <span class="nav-tab-text" id="navFavLabel">ရွေးမှတ်</span>
+      <span class="nav-tab-text" id="navFavLabel">ရွေးထားသည့်သီချင်းများ</span>
     </button>
     <button class="nav-tab-btn" id="navBtnCreator" onclick="openCreatorSheet()">
       <span class="nav-tab-icon">ℹ️</span>
@@ -871,7 +871,7 @@
         <div class="creator-avatar">
           <img id="creatorPhoto" src="./creator.jpg" alt="ဖန်တီးသူ" data-try="0" onerror="tryNextCreatorImg(this)" />
         </div>
-        <div class="creator-heading">မင်္ဂလာစုံတွဲ & အချစ်တေးများ App</div>
+        <div class="creator-heading">ခံစားနားဆင် ချစ်တေးသံစဉ်</div>
 
         <div class="creator-info-box">
           <div class="creator-title-name">အရှင်အဂ္ဂဓမ္မ</div>
@@ -915,15 +915,15 @@
   var CACHE_NAME = "wedding-songs-offline-v4";
 
   var DEFAULT_CATEGORIES = [
-    "မင်္ဂလာစုံတွဲတေးများ",
-    "အမျိုးသားဆို အချစ်သီချင်း",
-    "အမျိုးသမီးဆို အချစ်သီချင်း"
+    "မင်္ဂလာစုံတွဲတေးသီချင်းများ",
+    "အမျိုးသားဆို အချစ်သီချင်းများ",
+    "အမျိုးသမီးဆို အချစ်သီချင်းများ"
   ];
 
   var CATEGORY_ICONS = {
-    "မင်္ဂလာစုံတွဲတေးများ": "💍",
-    "အမျိုးသားဆို အချစ်သီချင်း": "🤵",
-    "အမျိုးသမီးဆို အချစ်သီချင်း": "👰"
+    "မင်္ဂလာစုံတွဲတေးသီချင်းများ": "💍",
+    "အမျိုးသားဆို အချစ်သီချင်းများ": "🤵",
+    "အမျိုးသမီးဆို အချစ်သီချင်းများ": "👰"
   };
 
   var allSongs = JSON.parse(localStorage.getItem("wedding_cached_songs") || "[]");
@@ -1053,8 +1053,8 @@
       return favorites.indexOf(s.id) !== -1;
     }).length;
 
-    document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီး (" + offlineCnt + ")";
-    document.getElementById("navFavLabel").innerText = "ရွေးမှတ် (" + favCnt + ")";
+    document.getElementById("navOfflineLabel").innerText = "ဒေါင်းပြီးသီချင်းများ (" + offlineCnt + ")";
+    document.getElementById("navFavLabel").innerText = "ရွေးထားသည့်သီချင်းများ (" + favCnt + ")";
   }
 
   function syncNavToCurrentCat() {
