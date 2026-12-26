@@ -1096,64 +1096,74 @@
     filterSongs();
   }
 
-  var guardStepCount = 0;
+  var hasActiveGuard = false;
 
-  function pushBackTrap() {
-    if (isExitingApp) return;
+  function ensureSingleGuard() {
+    if (isExitingApp || hasActiveGuard) return;
     try {
-      guardStepCount += 1;
-      window.history.pushState({ appStep: guardStepCount }, "", window.location.href);
+      window.history.pushState({ appGuard: true }, "", window.location.href);
+      hasActiveGuard = true;
     } catch (e) {}
   }
 
   try {
     window.history.replaceState({ appBase: true }, "", window.location.href);
-    pushBackTrap();
+    ensureSingleGuard();
   } catch (e) {}
 
   window.addEventListener("pageshow", function() {
     isExitingApp = false;
-    pushBackTrap();
+    hasActiveGuard = !!(window.history.state && window.history.state.appGuard);
+    ensureSingleGuard();
   });
 
-  ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(function(evtName) {
+  ["pointerdown", "touchstart", "click"].forEach(function(evtName) {
     window.addEventListener(evtName, function() {
-      if (isExitingApp) return;
-      if (!window.history.state || !window.history.state.appStep) {
-        pushBackTrap();
+      if (!isExitingApp && !hasActiveGuard) {
+        ensureSingleGuard();
       }
     }, { capture: true, passive: true });
   });
 
-  window.addEventListener("popstate", function() {
-    if (isExitingApp) return;
-    if (isHandlingBack) return;
-    isHandlingBack = true;
+  function pushBackTrap() {
+    ensureSingleGuard();
+  }
 
-    pushBackTrap();
+  function handleHardwareBack() {
+    if (isExitingApp || isHandlingBack) return;
+    isHandlingBack = true;
+    hasActiveGuard = false;
 
     if (isAppModalOpen()) {
       closeAppModal();
+      ensureSingleGuard();
     } else if (isOverlaySongSheetOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
+      ensureSingleGuard();
     } else if (isCategorySheetOpen()) {
       closeAllSheets(true);
       if (currentCategory !== "ALL") {
         resetToHomeAllSongs();
       }
+      ensureSingleGuard();
     } else if (isAnySheetOpen()) {
       returnToCategorySheetOnBack = false;
       closeAllSheets(true);
+      ensureSingleGuard();
     } else if (!isLyricsOpen() && returnToCategorySheetOnBack) {
       returnToCategorySheetOnBack = false;
       openCategorySheet(true);
+      ensureSingleGuard();
     } else if (!isLyricsOpen() && currentCategory !== "ALL") {
       resetToHomeAllSongs();
+      ensureSingleGuard();
     } else if (isLyricsOpen()) {
       returnToCategorySheetOnBack = false;
       setLyricsBoxVisible(false, true);
+      ensureSingleGuard();
     } else {
+      ensureSingleGuard();
       showAppConfirm(
         "ခံစားနားဆင် ချစ်တေးသံစဉ် App မှ ထွက်တော့မည်လား?",
         "App မှ ထွက်ရန်",
@@ -1162,17 +1172,36 @@
         "ဆက်နားဆင်မည်",
         function() {
           isExitingApp = true;
-          window.history.go(-(guardStepCount + 2));
-          setTimeout(function() {
-            window.close();
-          }, 150);
+          if (window.history.state && window.history.state.appGuard) {
+            window.history.go(-2);
+          } else {
+            window.history.back();
+          }
+          setTimeout(function() { window.close(); }, 150);
         }
       );
     }
 
     setTimeout(function() {
       isHandlingBack = false;
-    }, 60);
+    }, 80);
+  }
+
+  if (window.navigation && typeof window.navigation.addEventListener === "function") {
+    window.navigation.addEventListener("navigate", function(e) {
+      if (isExitingApp) return;
+      if (e.navigationType === "traverse" && e.canIntercept) {
+        e.intercept({
+          handler: function() {
+            handleHardwareBack();
+          }
+        });
+      }
+    });
+  }
+
+  window.addEventListener("popstate", function() {
+    handleHardwareBack();
   });
 
   function setLyricsBoxVisible(show, fromBack) {
